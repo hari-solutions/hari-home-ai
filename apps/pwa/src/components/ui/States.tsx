@@ -29,7 +29,10 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-surface/50 px-6 py-10 text-center">
-      <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/5 text-ink-secondary" aria-hidden="true">
+      <div
+        className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-white/5 text-ink-secondary"
+        aria-hidden="true"
+      >
         {icon ?? <Inbox className="h-5 w-5" />}
       </div>
       <h3 className="text-sm font-semibold text-ink-primary">{title}</h3>
@@ -39,13 +42,7 @@ export function EmptyState({
   );
 }
 
-export function ErrorState({
-  message,
-  onRetry,
-}: {
-  message: string;
-  onRetry?: () => void;
-}) {
+export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div
       role="alert"
@@ -67,4 +64,3 @@ export function ErrorState({
     </div>
   );
 }
-

@@ -50,43 +50,39 @@ export async function registerEmergencyRoutes(
     return { data: items };
   });
 
-  app.post(
-    API_ROUTES.emergency.contacts,
-    { preHandler: [requireAuth] },
-    async (request, reply) => {
-      requireRole(request, ["OWNER", "ADMIN", "ADULT"]);
-      const householdId = request.authUser?.hid;
-      if (!householdId) throw new ForbiddenError("No active household selected.");
+  app.post(API_ROUTES.emergency.contacts, { preHandler: [requireAuth] }, async (request, reply) => {
+    requireRole(request, ["OWNER", "ADMIN", "ADULT"]);
+    const householdId = request.authUser?.hid;
+    if (!householdId) throw new ForbiddenError("No active household selected.");
 
-      const parsed = createEmergencyContactSchema.safeParse(request.body);
-      if (!parsed.success) {
-        throw new ValidationError(parsed.error.issues.map((i) => i.message).join("; "));
-      }
+    const parsed = createEmergencyContactSchema.safeParse(request.body);
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues.map((i) => i.message).join("; "));
+    }
 
-      const phoneEnc = encryptField(parsed.data.phoneE164, masterKey);
-      const created = await withHouseholdContext(prisma, householdId, async (tx) =>
-        tx.emergencyContact.create({
-          data: {
-            householdId,
-            name: parsed.data.name,
-            relationship: parsed.data.relationship,
-            phoneEnc,
-            priority: parsed.data.priority,
-          },
-        }),
-      );
+    const phoneEnc = encryptField(parsed.data.phoneE164, masterKey);
+    const created = await withHouseholdContext(prisma, householdId, async (tx) =>
+      tx.emergencyContact.create({
+        data: {
+          householdId,
+          name: parsed.data.name,
+          relationship: parsed.data.relationship,
+          phoneEnc,
+          priority: parsed.data.priority,
+        },
+      }),
+    );
 
-      const dto: EmergencyContactDTO = {
-        id: created.id,
-        name: created.name,
-        relationship: created.relationship,
-        phoneE164: parsed.data.phoneE164,
-        priority: created.priority,
-        createdAt: created.createdAt.toISOString(),
-      };
-      return reply.status(201).send({ data: dto });
-    },
-  );
+    const dto: EmergencyContactDTO = {
+      id: created.id,
+      name: created.name,
+      relationship: created.relationship,
+      phoneE164: parsed.data.phoneE164,
+      priority: created.priority,
+      createdAt: created.createdAt.toISOString(),
+    };
+    return reply.status(201).send({ data: dto });
+  });
 
   app.delete(
     `${API_ROUTES.emergency.contacts}/:contactId`,
@@ -132,66 +128,62 @@ export async function registerEmergencyRoutes(
     return { data: items };
   });
 
-  app.post(
-    API_ROUTES.emergency.events,
-    { preHandler: [requireAuth] },
-    async (request, reply) => {
-      // Any authenticated household member may trigger an emergency event.
-      const householdId = request.authUser?.hid;
-      if (!householdId) throw new ForbiddenError("No active household selected.");
+  app.post(API_ROUTES.emergency.events, { preHandler: [requireAuth] }, async (request, reply) => {
+    // Any authenticated household member may trigger an emergency event.
+    const householdId = request.authUser?.hid;
+    if (!householdId) throw new ForbiddenError("No active household selected.");
 
-      const parsed = createEmergencyEventSchema.safeParse(request.body ?? {});
-      if (!parsed.success) throw new ValidationError("Invalid emergency event payload.");
+    const parsed = createEmergencyEventSchema.safeParse(request.body ?? {});
+    if (!parsed.success) throw new ValidationError("Invalid emergency event payload.");
 
-      const created = await withHouseholdContext(prisma, householdId, async (tx) => {
-        const ev = await tx.emergencyEvent.create({
-          data: {
-            householdId,
-            status: "TRIGGERED",
-            payload: parsed.data.payload as Prisma.InputJsonValue,
-          },
-        });
-        await tx.notification.create({
-          data: {
-            householdId,
-            type: "emergency.triggered",
-            title: "Emergency Alert Triggered",
-            body: "A household member triggered an emergency event. Check the Emergency panel immediately.",
-            data: { eventId: ev.id },
-          },
-        });
-        await tx.auditLog.create({
-          data: {
-            householdId,
-            actorUserId: request.authUser!.sub,
-            action: "emergency.trigger",
-            resource: "emergency_event",
-            resourceId: ev.id,
-          },
-        });
-        return ev;
+    const created = await withHouseholdContext(prisma, householdId, async (tx) => {
+      const ev = await tx.emergencyEvent.create({
+        data: {
+          householdId,
+          status: "TRIGGERED",
+          payload: parsed.data.payload as Prisma.InputJsonValue,
+        },
       });
-
-      householdEvents.emitHousehold(householdId, WS_EVENTS.EMERGENCY_EVENT_UPDATED, {
-        id: created.id,
-        status: created.status,
-        triggeredAt: created.triggeredAt.toISOString(),
+      await tx.notification.create({
+        data: {
+          householdId,
+          type: "emergency.triggered",
+          title: "Emergency Alert Triggered",
+          body: "A household member triggered an emergency event. Check the Emergency panel immediately.",
+          data: { eventId: ev.id },
+        },
       });
-      householdEvents.emitHousehold(householdId, WS_EVENTS.NOTIFICATION_CREATED, {
-        type: "emergency.triggered",
-        title: "Emergency Alert Triggered",
+      await tx.auditLog.create({
+        data: {
+          householdId,
+          actorUserId: request.authUser!.sub,
+          action: "emergency.trigger",
+          resource: "emergency_event",
+          resourceId: ev.id,
+        },
       });
+      return ev;
+    });
 
-      const dto: EmergencyEventDTO = {
-        id: created.id,
-        status: created.status,
-        payload: created.payload as Record<string, unknown>,
-        triggeredAt: created.triggeredAt.toISOString(),
-        resolvedAt: null,
-      };
-      return reply.status(201).send({ data: dto });
-    },
-  );
+    householdEvents.emitHousehold(householdId, WS_EVENTS.EMERGENCY_EVENT_UPDATED, {
+      id: created.id,
+      status: created.status,
+      triggeredAt: created.triggeredAt.toISOString(),
+    });
+    householdEvents.emitHousehold(householdId, WS_EVENTS.NOTIFICATION_CREATED, {
+      type: "emergency.triggered",
+      title: "Emergency Alert Triggered",
+    });
+
+    const dto: EmergencyEventDTO = {
+      id: created.id,
+      status: created.status,
+      payload: created.payload as Record<string, unknown>,
+      triggeredAt: created.triggeredAt.toISOString(),
+      resolvedAt: null,
+    };
+    return reply.status(201).send({ data: dto });
+  });
 
   app.patch(
     `${API_ROUTES.emergency.events}/:eventId`,
@@ -238,4 +230,3 @@ export async function registerEmergencyRoutes(
     },
   );
 }
-

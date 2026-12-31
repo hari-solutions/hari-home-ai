@@ -117,7 +117,10 @@ export function AuthForm({ mode }: AuthFormProps) {
           </label>
 
           {error && (
-            <p role="alert" className="rounded-lg border border-status-danger/40 bg-status-danger/10 px-3 py-2 text-sm text-[#FFD2CE]">
+            <p
+              role="alert"
+              className="rounded-lg border border-status-danger/40 bg-status-danger/10 px-3 py-2 text-sm text-[#FFD2CE]"
+            >
               {error}
             </p>
           )}
@@ -158,4 +161,3 @@ export function AuthForm({ mode }: AuthFormProps) {
     </main>
   );
 }
-

@@ -6,8 +6,8 @@ Modules covered:
 `auth`, `users`, `households`, `members`, `devices`, `conversations`, `messages`, `memory`, `emergency-contacts`, `emergency-events`, `notifications`, `media`, `ai-inference`, `voice-settings`, `audit-logs`.
 
 Standard envelopes:
+
 - Error envelope: `{ error: { code, message, requestId, timestamp, details? } }`
 - Cursor pagination: `{ items, nextCursor, hasMore }`
 
 All routes use Zod schemas from `packages/validation` for runtime input validation.
-

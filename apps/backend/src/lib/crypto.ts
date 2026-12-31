@@ -1,5 +1,11 @@
 import argon2 from "argon2";
-import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import {
+  createCipheriv,
+  createDecipheriv,
+  createHash,
+  randomBytes,
+  timingSafeEqual,
+} from "node:crypto";
 
 /**
  * Argon2id password hashing matching OWASP recommended minimum parameters.
@@ -73,4 +79,3 @@ export function decryptField(payload: string, masterKey: Buffer): string {
 export function hashIp(ip: string, salt: string): string {
   return createHash("sha256").update(`${salt}:${ip}`, "utf8").digest("hex");
 }
-

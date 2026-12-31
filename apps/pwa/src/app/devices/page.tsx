@@ -37,12 +37,20 @@ export default function DevicesPage() {
   }
 
   return (
-    <AppShell title="Devices & Notifications" subtitle="Manage active sessions and revoke lost or untrusted devices.">
+    <AppShell
+      title="Devices & Notifications"
+      subtitle="Manage active sessions and revoke lost or untrusted devices."
+    >
       <section className="rounded-2xl border border-white/10 bg-surface p-6">
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-[#6E7787]">Devices</h2>
+        <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-[#6E7787]">
+          Devices
+        </h2>
         <ul className="space-y-2">
           {devices.map((d) => (
-            <li key={d.id} className="flex items-center justify-between rounded-lg border border-white/5 bg-elevated px-4 py-3 text-sm">
+            <li
+              key={d.id}
+              className="flex items-center justify-between rounded-lg border border-white/5 bg-elevated px-4 py-3 text-sm"
+            >
               <div>
                 <p className="font-medium text-[#F5F7FA]">{d.name}</p>
                 <p className="text-xs text-[#6E7787]">{d.platform}</p>
@@ -64,13 +72,18 @@ export default function DevicesPage() {
       </section>
 
       <section className="rounded-2xl border border-white/10 bg-surface p-6">
-        <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-[#6E7787]">Notifications</h2>
+        <h2 className="mb-3 text-sm font-medium uppercase tracking-wider text-[#6E7787]">
+          Notifications
+        </h2>
         {notifications.length === 0 ? (
           <p className="text-sm text-[#A7B0C0]">No notifications.</p>
         ) : (
           <ul className="space-y-2">
             {notifications.map((n) => (
-              <li key={n.id} className="rounded-lg border border-white/5 bg-elevated px-4 py-3 text-sm">
+              <li
+                key={n.id}
+                className="rounded-lg border border-white/5 bg-elevated px-4 py-3 text-sm"
+              >
                 <p className="font-medium text-[#F5F7FA]">{n.title}</p>
                 <p className="text-xs text-[#A7B0C0]">{n.body}</p>
               </li>
@@ -81,4 +94,3 @@ export default function DevicesPage() {
     </AppShell>
   );
 }
-

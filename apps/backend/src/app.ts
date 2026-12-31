@@ -7,10 +7,7 @@ import websocket from "@fastify/websocket";
 import type { PrismaClient } from "@prisma/client";
 import type { Redis } from "ioredis";
 import { randomUUID } from "node:crypto";
-import {
-  API_BASE_PATH,
-  API_MODULE_NAMES,
-} from "@hari-home-ai/api-contracts";
+import { API_BASE_PATH, API_MODULE_NAMES } from "@hari-home-ai/api-contracts";
 import type { ApiErrorEnvelope } from "@hari-home-ai/shared-types";
 import type { BackendEnv } from "@hari-home-ai/validation";
 import { AppError } from "./lib/errors.js";

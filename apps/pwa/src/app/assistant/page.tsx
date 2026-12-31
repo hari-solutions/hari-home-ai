@@ -85,7 +85,12 @@ export default function AssistantPage() {
               createdAt: String(data.payload?.createdAt ?? new Date().toISOString()),
             },
           ]);
-          if (speakReplies && typeof window !== "undefined" && "speechSynthesis" in window && replyText) {
+          if (
+            speakReplies &&
+            typeof window !== "undefined" &&
+            "speechSynthesis" in window &&
+            replyText
+          ) {
             setOrbState("speaking");
             const utter = new SpeechSynthesisUtterance(replyText);
             utter.lang = locale;
@@ -112,16 +117,18 @@ export default function AssistantPage() {
       setStatusMessage("Browser speech recognition is unavailable here; type your message below.");
       return;
     }
-    const recognition = new (SR as new () => {
-      lang: string;
-      interimResults: boolean;
-      maxAlternatives: number;
-      onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-      onerror: ((e: { error?: string }) => void) | null;
-      onend: (() => void) | null;
-      start: () => void;
-      stop: () => void;
-    })();
+    const recognition = new (
+      SR as new () => {
+        lang: string;
+        interimResults: boolean;
+        maxAlternatives: number;
+        onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: ((e: { error?: string }) => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+        stop: () => void;
+      }
+    )();
     recognition.lang = locale;
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
@@ -143,7 +150,9 @@ export default function AssistantPage() {
     };
     recognition.onend = () => {
       recognitionRef.current = null;
-      setOrbState((prev) => (prev === "listening" ? (nodeStatus === "ONLINE" ? "idle" : "offline") : prev));
+      setOrbState((prev) =>
+        prev === "listening" ? (nodeStatus === "ONLINE" ? "idle" : "offline") : prev,
+      );
     };
     recognition.start();
   }
@@ -247,7 +256,11 @@ export default function AssistantPage() {
               aria-pressed={speakReplies}
               className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-elevated px-3 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink-primary"
             >
-              {speakReplies ? <Volume2 className="h-3.5 w-3.5 text-accent-cyan" /> : <VolumeX className="h-3.5 w-3.5" />}
+              {speakReplies ? (
+                <Volume2 className="h-3.5 w-3.5 text-accent-cyan" />
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" />
+              )}
               <span>{speakReplies ? "Speech On" : "Speech Off"}</span>
             </button>
           </div>

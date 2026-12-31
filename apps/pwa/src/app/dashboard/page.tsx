@@ -57,9 +57,9 @@ export default function DashboardPage() {
 
       const [mems, contacts, convos, nodes] = await Promise.all([
         me.activeHouseholdId
-          ? apiRequest<HouseholdMemberDTO[]>(API_ROUTES.households.members(me.activeHouseholdId)).catch(
-              () => [],
-            )
+          ? apiRequest<HouseholdMemberDTO[]>(
+              API_ROUTES.households.members(me.activeHouseholdId),
+            ).catch(() => [])
           : Promise.resolve([]),
         apiRequest<EmergencyContactDTO[]>(API_ROUTES.emergency.contacts).catch(() => []),
         apiRequest<PaginatedResponse<ConversationDTO>>(API_ROUTES.conversations.root).catch(() => ({
@@ -104,7 +104,10 @@ export default function DashboardPage() {
       ) : (
         <>
           {/* KPI Metric Grid */}
-          <section aria-label="Household metrics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section
+            aria-label="Household metrics"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+          >
             <MetricCard
               label="Family Members"
               value={membersCount}
@@ -212,7 +215,10 @@ export default function DashboardPage() {
             <section className="hari-card space-y-4 rounded-2xl p-6">
               <div className="flex items-center justify-between">
                 <h2 className="text-sm font-semibold text-ink-primary">Recent Conversations</h2>
-                <Link href="/conversations" className="text-xs font-medium text-accent-cyan hover:underline">
+                <Link
+                  href="/conversations"
+                  className="text-xs font-medium text-accent-cyan hover:underline"
+                >
                   View all
                 </Link>
               </div>
@@ -243,32 +249,48 @@ export default function DashboardPage() {
             </section>
 
             <section className="hari-card space-y-4 rounded-2xl p-6">
-              <h2 className="text-sm font-semibold text-ink-primary">Smart, Secure &amp; Personal</h2>
+              <h2 className="text-sm font-semibold text-ink-primary">
+                Smart, Secure &amp; Personal
+              </h2>
               <div className="space-y-3">
                 <div className="flex items-start gap-3 rounded-xl border border-white/5 bg-elevated/70 p-3.5">
-                  <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan" aria-hidden="true" />
+                  <Sparkles
+                    className="mt-0.5 h-4 w-4 shrink-0 text-accent-cyan"
+                    aria-hidden="true"
+                  />
                   <div>
                     <p className="text-sm font-medium text-ink-primary">Private Local Inference</p>
                     <p className="text-xs text-ink-secondary">
-                      Your Windows RTX node connects outbound-only; zero public AI ports are exposed.
+                      Your Windows RTX node connects outbound-only; zero public AI ports are
+                      exposed.
                     </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3 rounded-xl border border-white/5 bg-elevated/70 p-3.5">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-status-success" aria-hidden="true" />
+                  <ShieldCheck
+                    className="mt-0.5 h-4 w-4 shrink-0 text-status-success"
+                    aria-hidden="true"
+                  />
                   <div>
-                    <p className="text-sm font-medium text-ink-primary">PostgreSQL 17 Row-Level Security</p>
+                    <p className="text-sm font-medium text-ink-primary">
+                      PostgreSQL 17 Row-Level Security
+                    </p>
                     <p className="text-xs text-ink-secondary">
-                      Every household table and personal memory item is strictly isolated at the database layer.
+                      Every household table and personal memory item is strictly isolated at the
+                      database layer.
                     </p>
                   </div>
                 </div>
                 <div className="flex items-start gap-3 rounded-xl border border-white/5 bg-elevated/70 p-3.5">
-                  <Lock className="mt-0.5 h-4 w-4 shrink-0 text-accent-purple-soft" aria-hidden="true" />
+                  <Lock
+                    className="mt-0.5 h-4 w-4 shrink-0 text-accent-purple-soft"
+                    aria-hidden="true"
+                  />
                   <div>
                     <p className="text-sm font-medium text-ink-primary">HttpOnly Cookie Sessions</p>
                     <p className="text-xs text-ink-secondary">
-                      No authentication secrets in localStorage; immediate session revocation on logout.
+                      No authentication secrets in localStorage; immediate session revocation on
+                      logout.
                     </p>
                   </div>
                 </div>

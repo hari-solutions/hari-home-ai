@@ -45,11 +45,7 @@ export function extractAccessToken(request: FastifyRequest): string | null {
   return null;
 }
 
-export function createRequireAuth(
-  env: BackendEnv,
-  prisma?: PrismaClient,
-  redis?: Redis,
-) {
+export function createRequireAuth(env: BackendEnv, prisma?: PrismaClient, redis?: Redis) {
   return async function requireAuth(request: FastifyRequest, _reply: FastifyReply): Promise<void> {
     const token = extractAccessToken(request);
     if (!token) {

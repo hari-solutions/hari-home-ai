@@ -25,12 +25,7 @@ export type VoiceOrbState =
 export type AiNodeStatus = "ONLINE" | "OFFLINE" | "DEGRADED" | "MAINTENANCE";
 
 export type InferenceJobStatus =
-  | "QUEUED"
-  | "RUNNING"
-  | "COMPLETED"
-  | "FAILED"
-  | "DEFERRED"
-  | "CANCELLED";
+  "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED" | "DEFERRED" | "CANCELLED";
 
 export type InferenceJobPolicy = "REJECT_WHEN_OFFLINE" | "DEFER_WHEN_OFFLINE";
 
@@ -102,4 +97,3 @@ export interface AiNodeHealthSnapshot {
     activeJobs?: number;
   };
 }
-

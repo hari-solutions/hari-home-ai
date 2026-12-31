@@ -224,7 +224,10 @@ export const createRoutineSchema = z.object({
 
 export const updateRoutineSchema = z.object({
   name: z.string().trim().min(1).max(120).optional(),
-  scheduleTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  scheduleTime: z
+    .string()
+    .regex(/^\d{2}:\d{2}$/)
+    .optional(),
   repeatRule: z.enum(["Daily", "Weekdays", "Weekends", "Once"]).optional(),
   actionSummary: z.string().trim().min(1).max(240).optional(),
   isActive: z.boolean().optional(),
@@ -257,4 +260,3 @@ export type CreateMessageRequest = z.infer<typeof createMessageSchema>;
 export type CreateEmergencyContactRequest = z.infer<typeof createEmergencyContactSchema>;
 export type UpdateVoiceSettingsRequest = z.infer<typeof updateVoiceSettingsSchema>;
 export type BackendEnv = z.infer<typeof backendEnvSchema>;
-

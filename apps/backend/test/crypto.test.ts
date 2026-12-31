@@ -33,4 +33,3 @@ describe("Security crypto primitives", () => {
     expect(hashOpaqueToken("sample-token")).not.toBe(hashOpaqueToken("other-token"));
   });
 });
-

@@ -53,8 +53,14 @@ export default function MemoryPage() {
   }
 
   return (
-    <AppShell title="Memory" subtitle="Encrypted at rest using AES-256-GCM and isolated per household via RLS.">
-      <form onSubmit={handleAdd} className="grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-surface p-6 sm:grid-cols-3">
+    <AppShell
+      title="Memory"
+      subtitle="Encrypted at rest using AES-256-GCM and isolated per household via RLS."
+    >
+      <form
+        onSubmit={handleAdd}
+        className="grid grid-cols-1 gap-3 rounded-2xl border border-white/10 bg-surface p-6 sm:grid-cols-3"
+      >
         <input
           required
           value={key}
@@ -69,13 +75,19 @@ export default function MemoryPage() {
           placeholder="Value"
           className="rounded-lg border border-white/10 bg-elevated px-3.5 py-2 text-sm text-[#F5F7FA]"
         />
-        <button type="submit" className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover">
+        <button
+          type="submit"
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover"
+        >
           Save Memory
         </button>
       </form>
 
       {error && (
-        <p role="alert" className="rounded-lg border border-status-danger/40 bg-status-danger/10 p-3 text-sm text-[#FFD2CE]">
+        <p
+          role="alert"
+          className="rounded-lg border border-status-danger/40 bg-status-danger/10 p-3 text-sm text-[#FFD2CE]"
+        >
           {error}
         </p>
       )}
@@ -86,7 +98,10 @@ export default function MemoryPage() {
         ) : (
           <ul className="space-y-2">
             {items.map((item) => (
-              <li key={item.id} className="flex items-center justify-between gap-4 rounded-lg border border-white/5 bg-elevated px-4 py-3 text-sm">
+              <li
+                key={item.id}
+                className="flex items-center justify-between gap-4 rounded-lg border border-white/5 bg-elevated px-4 py-3 text-sm"
+              >
                 <div>
                   <p className="font-medium text-[#F5F7FA]">{item.key}</p>
                   <p className="text-xs text-[#A7B0C0]">{item.value}</p>
@@ -106,4 +121,3 @@ export default function MemoryPage() {
     </AppShell>
   );
 }
-

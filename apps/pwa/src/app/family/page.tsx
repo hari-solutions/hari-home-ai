@@ -102,7 +102,10 @@ export default function FamilyPage() {
       subtitle="Manage household members, roles, and switch between households."
     >
       {error && (
-        <p role="alert" className="rounded-lg border border-status-danger/40 bg-status-danger/10 p-3 text-sm text-[#FFD2CE]">
+        <p
+          role="alert"
+          className="rounded-lg border border-status-danger/40 bg-status-danger/10 p-3 text-sm text-[#FFD2CE]"
+        >
           {error}
         </p>
       )}
@@ -201,4 +204,3 @@ export default function FamilyPage() {
     </AppShell>
   );
 }
-

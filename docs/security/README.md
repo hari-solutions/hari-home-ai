@@ -10,4 +10,3 @@ Phase 0 structural guarantees and Phase 1+ targets:
 - **Service Worker:** Static shell only; zero caching of API responses or household data.
 - **Logging:** Pino structured logging with authorization/cookie/secret redaction.
 - **Backups:** GPG-encrypted `pg_dump` templates (`infrastructure/backup/`).
-

@@ -21,9 +21,19 @@ import { hashOpaqueToken } from "../lib/crypto.js";
 import { withHouseholdContext } from "../lib/prisma.js";
 import { householdEvents } from "../lib/events.js";
 import { requireRole } from "../plugins/auth.js";
-import { AppError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from "../lib/errors.js";
+import {
+  AppError,
+  ForbiddenError,
+  NotFoundError,
+  UnauthorizedError,
+  ValidationError,
+} from "../lib/errors.js";
 
-function isNodeOnline(lastHeartbeatAt: Date | null, status: string, timeoutSeconds: number): boolean {
+function isNodeOnline(
+  lastHeartbeatAt: Date | null,
+  status: string,
+  timeoutSeconds: number,
+): boolean {
   if (status !== "ONLINE" || !lastHeartbeatAt) return false;
   return Date.now() - lastHeartbeatAt.getTime() <= timeoutSeconds * 1000;
 }
@@ -62,7 +72,11 @@ export async function registerAiNodeRoutes(
     );
 
     const items: AiNodeHealthSnapshot[] = rows.map((n) => {
-      const online = isNodeOnline(n.lastHeartbeatAt, n.status, env.AI_NODE_HEARTBEAT_TIMEOUT_SECONDS);
+      const online = isNodeOnline(
+        n.lastHeartbeatAt,
+        n.status,
+        env.AI_NODE_HEARTBEAT_TIMEOUT_SECONDS,
+      );
       return {
         nodeId: n.id,
         name: n.name,
@@ -225,7 +239,11 @@ export async function registerAiNodeRoutes(
 
     const result = await withHouseholdContext(prisma, authNode.householdId, async (tx) => {
       const job = await tx.inferenceJob.findFirst({
-        where: { id: params.data.jobId, householdId: authNode.householdId, nodeId: authNode.nodeId },
+        where: {
+          id: params.data.jobId,
+          householdId: authNode.householdId,
+          nodeId: authNode.nodeId,
+        },
       });
       if (!job) return null;
 

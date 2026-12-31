@@ -1,10 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { PrismaClient } from "@prisma/client";
-import {
-  API_ROUTES,
-  type ConversationDTO,
-  type MessageDTO,
-} from "@hari-home-ai/api-contracts";
+import { API_ROUTES, type ConversationDTO, type MessageDTO } from "@hari-home-ai/api-contracts";
 import {
   conversationIdParamSchema,
   createConversationSchema,
@@ -62,38 +58,34 @@ export async function registerConversationRoutes(
     };
   });
 
-  app.post(
-    API_ROUTES.conversations.root,
-    { preHandler: [requireAuth] },
-    async (request, reply) => {
-      const householdId = requireActiveHousehold(request);
-      const parsed = createConversationSchema.safeParse(request.body ?? {});
-      if (!parsed.success) {
-        throw new ValidationError(parsed.error.issues.map((i) => i.message).join("; "));
-      }
+  app.post(API_ROUTES.conversations.root, { preHandler: [requireAuth] }, async (request, reply) => {
+    const householdId = requireActiveHousehold(request);
+    const parsed = createConversationSchema.safeParse(request.body ?? {});
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues.map((i) => i.message).join("; "));
+    }
 
-      const created = await withHouseholdContext(prisma, householdId, async (tx) =>
-        tx.conversation.create({
-          data: {
-            householdId,
-            createdById: request.authUser!.sub,
-            title: parsed.data.title ?? null,
-            locale: parsed.data.locale,
-          },
-        }),
-      );
+    const created = await withHouseholdContext(prisma, householdId, async (tx) =>
+      tx.conversation.create({
+        data: {
+          householdId,
+          createdById: request.authUser!.sub,
+          title: parsed.data.title ?? null,
+          locale: parsed.data.locale,
+        },
+      }),
+    );
 
-      const dto: ConversationDTO = {
-        id: created.id,
-        householdId: created.householdId,
-        title: created.title,
-        locale: created.locale as SupportedLocale,
-        createdAt: created.createdAt.toISOString(),
-        updatedAt: created.updatedAt.toISOString(),
-      };
-      return reply.status(201).send({ data: dto });
-    },
-  );
+    const dto: ConversationDTO = {
+      id: created.id,
+      householdId: created.householdId,
+      title: created.title,
+      locale: created.locale as SupportedLocale,
+      createdAt: created.createdAt.toISOString(),
+      updatedAt: created.updatedAt.toISOString(),
+    };
+    return reply.status(201).send({ data: dto });
+  });
 
   app.get(
     `${API_ROUTES.conversations.root}/:conversationId/messages`,
@@ -192,4 +184,3 @@ export async function registerConversationRoutes(
     },
   );
 }
-

@@ -19,4 +19,3 @@ export function detectPwaCapabilities(): PlatformCapabilities {
     offlineStaticShell: isBrowser && "serviceWorker" in navigator,
   };
 }
-

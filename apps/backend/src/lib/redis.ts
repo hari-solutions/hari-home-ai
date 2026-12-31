@@ -19,4 +19,3 @@ export async function probeRedis(redis: Redis): Promise<boolean> {
     return false;
   }
 }
-

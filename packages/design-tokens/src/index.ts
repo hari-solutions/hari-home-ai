@@ -8,4 +8,3 @@ export const colors = designTokens.color;
 export const typography = designTokens.typography;
 export const spacing = designTokens.spacing;
 export const radius = designTokens.radius;
-

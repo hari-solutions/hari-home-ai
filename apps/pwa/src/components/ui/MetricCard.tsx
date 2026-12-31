@@ -31,11 +31,13 @@ export function MetricCard({
           <p className="text-2xl font-semibold tracking-tight text-ink-primary">{value}</p>
           {sublabel && <p className="text-xs text-ink-secondary">{sublabel}</p>}
         </div>
-        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconBg}`} aria-hidden="true">
+        <div
+          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconBg}`}
+          aria-hidden="true"
+        >
           {icon}
         </div>
       </div>
     </article>
   );
 }
-

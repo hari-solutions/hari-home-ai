@@ -2,11 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  API_ROUTES,
-  type AuditLogDTO,
-  type ConsentRecordDTO,
-} from "@hari-home-ai/api-contracts";
+import { API_ROUTES, type AuditLogDTO, type ConsentRecordDTO } from "@hari-home-ai/api-contracts";
 import type { PaginatedResponse } from "@hari-home-ai/shared-types";
 import { AppShell } from "@/components/AppShell";
 import { ApiRequestError, apiRequest } from "@/lib/api-client";
@@ -28,9 +24,9 @@ export default function PrivacyPage() {
     try {
       const c = await apiRequest<ConsentRecordDTO[]>(API_ROUTES.users.consents);
       setConsents(c);
-      const logs = await apiRequest<PaginatedResponse<AuditLogDTO>>(API_ROUTES.auditLogs.root).catch(
-        () => null,
-      );
+      const logs = await apiRequest<PaginatedResponse<AuditLogDTO>>(
+        API_ROUTES.auditLogs.root,
+      ).catch(() => null);
       if (logs) setAuditLogs(logs.items);
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 401) {
@@ -65,7 +61,10 @@ export default function PrivacyPage() {
       subtitle="Manage explicit consent records and review household security audit logs."
     >
       {error && (
-        <p role="alert" className="rounded-lg border border-status-danger/40 bg-status-danger/10 p-3 text-sm text-[#FFD2CE]">
+        <p
+          role="alert"
+          className="rounded-lg border border-status-danger/40 bg-status-danger/10 p-3 text-sm text-[#FFD2CE]"
+        >
           {error}
         </p>
       )}
@@ -125,4 +124,3 @@ export default function PrivacyPage() {
     </AppShell>
   );
 }
-

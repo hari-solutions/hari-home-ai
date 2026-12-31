@@ -4,4 +4,3 @@ packages:
   - "apps/pwa"
   # Native Android (apps/android) and Python AI inference node (apps/ai-node)
   # are intentionally excluded from the pnpm/TypeScript workspace.
-

@@ -63,10 +63,24 @@ export default function AccountPage() {
 
   return (
     <AppShell title="Account Settings" subtitle="Update your profile details and password.">
-      {notice && <p className="rounded-lg border border-status-success/40 bg-status-success/10 p-3 text-sm text-status-success">{notice}</p>}
-      {error && <p role="alert" className="rounded-lg border border-status-danger/40 bg-status-danger/10 p-3 text-sm text-[#FFD2CE]">{error}</p>}
+      {notice && (
+        <p className="rounded-lg border border-status-success/40 bg-status-success/10 p-3 text-sm text-status-success">
+          {notice}
+        </p>
+      )}
+      {error && (
+        <p
+          role="alert"
+          className="rounded-lg border border-status-danger/40 bg-status-danger/10 p-3 text-sm text-[#FFD2CE]"
+        >
+          {error}
+        </p>
+      )}
 
-      <form onSubmit={handleSaveProfile} className="space-y-4 rounded-2xl border border-white/10 bg-surface p-6">
+      <form
+        onSubmit={handleSaveProfile}
+        className="space-y-4 rounded-2xl border border-white/10 bg-surface p-6"
+      >
         <h2 className="text-sm font-medium uppercase tracking-wider text-[#6E7787]">Profile</h2>
         <label className="block space-y-1.5 text-sm">
           <span className="text-[#A7B0C0]">Display name</span>
@@ -89,13 +103,21 @@ export default function AccountPage() {
             <option value="hi-IN">हिन्दी (Hindi)</option>
           </select>
         </label>
-        <button type="submit" className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover">
+        <button
+          type="submit"
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover"
+        >
           Save Profile
         </button>
       </form>
 
-      <form onSubmit={handleChangePassword} className="space-y-4 rounded-2xl border border-white/10 bg-surface p-6">
-        <h2 className="text-sm font-medium uppercase tracking-wider text-[#6E7787]">Change Password</h2>
+      <form
+        onSubmit={handleChangePassword}
+        className="space-y-4 rounded-2xl border border-white/10 bg-surface p-6"
+      >
+        <h2 className="text-sm font-medium uppercase tracking-wider text-[#6E7787]">
+          Change Password
+        </h2>
         <input
           type="password"
           required
@@ -113,11 +135,13 @@ export default function AccountPage() {
           placeholder="New password (min 12 characters)"
           className="w-full rounded-lg border border-white/10 bg-elevated px-3.5 py-2.5 text-sm text-[#F5F7FA]"
         />
-        <button type="submit" className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover">
+        <button
+          type="submit"
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover"
+        >
           Update Password
         </button>
       </form>
     </AppShell>
   );
 }
-

@@ -63,7 +63,11 @@ export async function verifyAccessToken(
       issuer: "hari-home-ai",
       audience: "hari-home-ai-client",
     });
-    if (payload.typ !== "access" || typeof payload.sub !== "string" || typeof payload.sid !== "string") {
+    if (
+      payload.typ !== "access" ||
+      typeof payload.sub !== "string" ||
+      typeof payload.sid !== "string"
+    ) {
       throw new UnauthorizedError("Invalid access token payload.");
     }
     return {
@@ -148,4 +152,3 @@ export function clearAuthCookies(reply: FastifyReply, env: BackendEnv): void {
     path: "/api/v1/auth",
   });
 }
-

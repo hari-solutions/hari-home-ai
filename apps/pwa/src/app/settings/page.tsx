@@ -42,8 +42,14 @@ export default function SettingsPage() {
   }
 
   return (
-    <AppShell title="Language & Voice Settings" subtitle="Configure multilingual preferences and review honest browser capabilities.">
-      <form onSubmit={handleSave} className="space-y-4 rounded-2xl border border-white/10 bg-surface p-6">
+    <AppShell
+      title="Language & Voice Settings"
+      subtitle="Configure multilingual preferences and review honest browser capabilities."
+    >
+      <form
+        onSubmit={handleSave}
+        className="space-y-4 rounded-2xl border border-white/10 bg-surface p-6"
+      >
         <label className="block space-y-1.5 text-sm">
           <span className="text-[#A7B0C0]">Preferred Language</span>
           <select
@@ -79,7 +85,10 @@ export default function SettingsPage() {
           />
         </label>
 
-        <button type="submit" className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover">
+        <button
+          type="submit"
+          className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover"
+        >
           Save Settings
         </button>
         {saved && <p className="text-sm text-status-success">{saved}</p>}
@@ -92,7 +101,10 @@ export default function SettingsPage() {
           </h2>
           <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
             {Object.entries(capabilities).map(([key, supported]) => (
-              <div key={key} className="flex items-center justify-between rounded-lg border border-white/5 bg-elevated px-4 py-2.5">
+              <div
+                key={key}
+                className="flex items-center justify-between rounded-lg border border-white/5 bg-elevated px-4 py-2.5"
+              >
                 <dt className="text-[#A7B0C0]">{key}</dt>
                 <dd className={supported ? "text-status-success" : "text-status-offline"}>
                   {supported ? "Supported" : "Unavailable"}
@@ -105,4 +117,3 @@ export default function SettingsPage() {
     </AppShell>
   );
 }
-

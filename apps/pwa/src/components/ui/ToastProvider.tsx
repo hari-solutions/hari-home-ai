@@ -49,11 +49,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 ? "border-status-danger/40"
                 : "border-accent/40";
           const Icon =
-            item.kind === "success"
-              ? CheckCircle2
-              : item.kind === "error"
-                ? AlertTriangle
-                : Info;
+            item.kind === "success" ? CheckCircle2 : item.kind === "error" ? AlertTriangle : Info;
           const iconColor =
             item.kind === "success"
               ? "text-status-success"
@@ -88,4 +84,3 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 export function useToast() {
   return useContext(ToastContext);
 }
-

@@ -68,9 +68,10 @@ export async function apiRequest<T>(
     return undefined as T;
   }
 
-  const body = (await res.json().catch(() => null)) as
-    | { data?: T; error?: { code?: string; message?: string } }
-    | null;
+  const body = (await res.json().catch(() => null)) as {
+    data?: T;
+    error?: { code?: string; message?: string };
+  } | null;
 
   if (!res.ok) {
     throw new ApiRequestError(

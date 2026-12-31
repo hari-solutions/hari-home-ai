@@ -1,10 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { PrismaClient } from "@prisma/client";
-import {
-  API_ROUTES,
-  type AuthUserDTO,
-  type ConsentRecordDTO,
-} from "@hari-home-ai/api-contracts";
+import { API_ROUTES, type AuthUserDTO, type ConsentRecordDTO } from "@hari-home-ai/api-contracts";
 import {
   changePasswordSchema,
   recordConsentSchema,
@@ -133,4 +129,3 @@ export async function registerUserRoutes(
     return reply.status(201).send({ data: dto });
   });
 }
-

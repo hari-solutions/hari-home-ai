@@ -18,4 +18,3 @@ class HouseholdEventBus extends EventEmitter {
 }
 
 export const householdEvents = new HouseholdEventBus();
-

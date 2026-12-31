@@ -64,13 +64,7 @@ const STATE_META: Record<
   },
 };
 
-export function HariOrb({
-  state,
-  size = "lg",
-}: {
-  state: VoiceOrbState;
-  size?: "md" | "lg";
-}) {
+export function HariOrb({ state, size = "lg" }: { state: VoiceOrbState; size?: "md" | "lg" }) {
   const meta = STATE_META[state];
   const outer = size === "md" ? "h-32 w-32" : "h-44 w-44";
   const inner = size === "md" ? "h-24 w-24" : "h-32 w-32";
@@ -112,4 +106,3 @@ export function VoiceVisualizer({ active }: { active: boolean }) {
     </div>
   );
 }
-

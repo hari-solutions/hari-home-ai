@@ -30,7 +30,9 @@ export function MobileNavigation() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-medium transition ${
-                  active ? "bg-accent/15 text-accent-cyan" : "text-ink-secondary hover:text-ink-primary"
+                  active
+                    ? "bg-accent/15 text-accent-cyan"
+                    : "text-ink-secondary hover:text-ink-primary"
                 }`}
               >
                 <Icon className="h-5 w-5" aria-hidden="true" />
@@ -43,4 +45,3 @@ export function MobileNavigation() {
     </nav>
   );
 }
-

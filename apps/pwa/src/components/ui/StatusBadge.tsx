@@ -60,4 +60,3 @@ export function StatusBadge({
     </span>
   );
 }
-

@@ -131,9 +131,13 @@ export default function AiConnectionPage() {
             <p className="font-semibold text-ink-primary">
               One-time enrollment credentials (copy into apps/ai-node/.env now):
             </p>
-            <p className="font-mono text-ink-secondary">CONTROL_PLANE_API_URL=https://www.a1bandb.com</p>
+            <p className="font-mono text-ink-secondary">
+              CONTROL_PLANE_API_URL=https://www.a1bandb.com
+            </p>
             <p className="font-mono text-ink-secondary">AI_NODE_ID={enrolled.nodeId}</p>
-            <p className="break-all font-mono text-ink-secondary">AI_NODE_TOKEN={enrolled.nodeToken}</p>
+            <p className="break-all font-mono text-ink-secondary">
+              AI_NODE_TOKEN={enrolled.nodeToken}
+            </p>
           </div>
         )}
       </section>
@@ -159,11 +163,14 @@ export default function AiConnectionPage() {
                   <p className="font-semibold text-ink-primary">{node.name}</p>
                   <p className="text-xs text-ink-secondary">
                     Last heartbeat:{" "}
-                    {node.lastHeartbeatAt ? new Date(node.lastHeartbeatAt).toLocaleString() : "Never"}
+                    {node.lastHeartbeatAt
+                      ? new Date(node.lastHeartbeatAt).toLocaleString()
+                      : "Never"}
                   </p>
                   {node.metrics?.gpuMemoryTotalMb && (
                     <p className="text-xs text-ink-muted">
-                      GPU VRAM: {node.metrics.gpuMemoryUsedMb ?? 0} / {node.metrics.gpuMemoryTotalMb} MB
+                      GPU VRAM: {node.metrics.gpuMemoryUsedMb ?? 0} /{" "}
+                      {node.metrics.gpuMemoryTotalMb} MB
                     </p>
                   )}
                 </div>
@@ -179,4 +186,3 @@ export default function AiConnectionPage() {
     </AppShell>
   );
 }
-

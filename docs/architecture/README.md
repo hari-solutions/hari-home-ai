@@ -12,7 +12,7 @@ Hari Home AI uses a single backend and data layer serving both the PWA and nativ
 ```
 
 Key boundaries:
+
 - PWA and Android share `/api/v1` contracts (`packages/api-contracts`).
 - Android and AI Node are excluded from the TypeScript/pnpm build.
 - Database, Redis, and AI inference ports are never exposed publicly.
-

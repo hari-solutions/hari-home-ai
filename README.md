@@ -13,6 +13,7 @@ Production-grade multilingual household AI assistant built as one shared platfor
 > **Current Phase:** Phase 0 (Project foundation and architecture scaffold). Do not treat scaffolding as production-ready.
 
 ## Documentation Index
+
 - [Architecture Overview](docs/architecture/README.md)
 - [API Contracts](docs/api/README.md)
 - [Database & RLS](docs/database/README.md)
@@ -22,6 +23,7 @@ Production-grade multilingual household AI assistant built as one shared platfor
 - [ADR-0001: Phase 0 Foundation](docs/decisions/ADR-0001-phase0-foundation.md)
 
 ## Quick Commands (requires healthy Node.js 22+ & pnpm 9+)
+
 ```bash
 pnpm install
 pnpm typecheck
@@ -29,4 +31,3 @@ pnpm lint
 pnpm test
 pnpm build
 ```
-

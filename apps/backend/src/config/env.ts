@@ -10,4 +10,3 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): BackendEnv {
   }
   return parsed.data;
 }
-

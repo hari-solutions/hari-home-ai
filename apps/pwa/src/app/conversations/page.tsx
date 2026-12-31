@@ -3,11 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MessageSquare, Search } from "lucide-react";
-import {
-  API_ROUTES,
-  type ConversationDTO,
-  type MessageDTO,
-} from "@hari-home-ai/api-contracts";
+import { API_ROUTES, type ConversationDTO, type MessageDTO } from "@hari-home-ai/api-contracts";
 import type { PaginatedResponse } from "@hari-home-ai/shared-types";
 import { AppShell } from "@/components/AppShell";
 import { EmptyState, ErrorState } from "@/components/ui/States";
@@ -127,7 +123,10 @@ export default function ConversationsPage() {
               description="Choose a thread on the left to inspect all user prompts and Hari replies."
             />
           ) : messages.length === 0 ? (
-            <EmptyState title="Empty conversation" description="No messages stored in this thread." />
+            <EmptyState
+              title="Empty conversation"
+              description="No messages stored in this thread."
+            />
           ) : (
             <div className="space-y-3">
               {messages.map((m) => (

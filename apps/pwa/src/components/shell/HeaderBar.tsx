@@ -9,13 +9,7 @@ import { apiRequest } from "@/lib/api-client";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { PRIMARY_NAV, SECONDARY_NAV } from "./Sidebar";
 
-export function HeaderBar({
-  title,
-  subtitle,
-}: {
-  title: string;
-  subtitle?: string;
-}) {
+export function HeaderBar({ title, subtitle }: { title: string; subtitle?: string }) {
   const router = useRouter();
   const [online, setOnline] = useState(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -142,4 +136,3 @@ export function HeaderBar({
     </>
   );
 }
-
