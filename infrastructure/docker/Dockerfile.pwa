@@ -1,0 +1,34 @@
+FROM node:22-alpine AS base
+RUN apk add --no-cache wget && corepack enable && corepack prepare pnpm@9.15.9 --activate
+WORKDIR /app
+
+COPY package.json pnpm-workspace.yaml tsconfig.base.json ./
+COPY packages/shared-types/package.json packages/shared-types/
+COPY packages/design-tokens/package.json packages/design-tokens/
+COPY packages/validation/package.json packages/validation/
+COPY packages/api-contracts/package.json packages/api-contracts/
+COPY apps/backend/package.json apps/backend/
+COPY apps/pwa/package.json apps/pwa/
+
+RUN pnpm install --no-frozen-lockfile
+
+COPY packages ./packages
+COPY apps/pwa ./apps/pwa
+
+ARG NEXT_PUBLIC_API_URL=https://www.a1bandb.com
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+ENV NEXT_TELEMETRY_DISABLED=1
+
+RUN pnpm --filter @hari-home-ai/shared-types build \
+  && pnpm --filter @hari-home-ai/design-tokens build \
+  && pnpm --filter @hari-home-ai/validation build \
+  && pnpm --filter @hari-home-ai/api-contracts build \
+  && pnpm --filter @hari-home-ai/pwa build \
+  && chown -R node:node /app
+
+USER node
+ENV NODE_ENV=production
+EXPOSE 3000
+HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/ > /dev/null || exit 1
+CMD ["pnpm", "--filter", "@hari-home-ai/pwa", "start"]

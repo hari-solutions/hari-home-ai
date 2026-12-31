@@ -1,0 +1,385 @@
+// ==============================================================================
+// Hari Home AI — Prisma Schema (PostgreSQL 17)
+// Tenant isolation: every household-owned table carries `householdId` and is
+// protected by PostgreSQL Row-Level Security (see database/policies/rls.sql).
+// ==============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum HouseholdRole {
+  OWNER
+  ADMIN
+  ADULT
+  CHILD
+  GUEST
+}
+
+enum DevicePlatform {
+  ANDROID
+  PWA_DESKTOP
+  PWA_MOBILE
+  AI_NODE
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum AiNodeStatus {
+  ONLINE
+  OFFLINE
+  DEGRADED
+  MAINTENANCE
+}
+
+enum InferenceJobStatus {
+  QUEUED
+  RUNNING
+  COMPLETED
+  FAILED
+  DEFERRED
+  CANCELLED
+}
+
+enum InferenceJobPolicy {
+  REJECT_WHEN_OFFLINE
+  DEFER_WHEN_OFFLINE
+}
+
+enum EmergencyEventStatus {
+  TRIGGERED
+  ACKNOWLEDGED
+  RESOLVED
+  CANCELLED
+}
+
+model User {
+  id              String            @id @default(uuid()) @db.Uuid
+  email           String            @unique @db.VarChar(255)
+  passwordHash    String            @db.Text
+  displayName     String            @db.VarChar(80)
+  preferredLocale String            @default("en-IN") @db.VarChar(16)
+  isActive        Boolean           @default(true)
+  createdAt       DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime          @updatedAt @db.Timestamptz(6)
+
+  memberships     HouseholdMember[]
+  sessions        Session[]
+  devices         Device[]
+  consentRecords  ConsentRecord[]
+  auditLogs       AuditLog[]
+  voiceSettings   VoiceSettings?
+  pushSubs        PushSubscription[]
+  notifications   Notification[]
+  conversations   Conversation[]
+  personalMemory  MemoryItem[]
+
+  @@map("users")
+}
+
+model Household {
+  id            String            @id @default(uuid()) @db.Uuid
+  name          String            @db.VarChar(80)
+  defaultLocale String            @default("en-IN") @db.VarChar(16)
+  timezone      String            @default("Asia/Kolkata") @db.VarChar(64)
+  settings      Json              @default("{}") @db.JsonB
+  createdAt     DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime          @updatedAt @db.Timestamptz(6)
+
+  members           HouseholdMember[]
+  devices           Device[]
+  conversations     Conversation[]
+  memoryItems       MemoryItem[]
+  emergencyContacts EmergencyContact[]
+  emergencyEvents   EmergencyEvent[]
+  notifications     Notification[]
+  mediaAssets       MediaAsset[]
+  aiNodes           AiInferenceNode[]
+  inferenceJobs     InferenceJob[]
+  auditLogs         AuditLog[]
+
+  @@map("households")
+}
+
+model HouseholdMember {
+  id          String        @id @default(uuid()) @db.Uuid
+  householdId String        @map("household_id") @db.Uuid
+  userId      String        @db.Uuid
+  role        HouseholdRole @default(ADULT)
+  nickname    String?       @db.VarChar(60)
+  joinedAt    DateTime      @default(now()) @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([householdId, userId])
+  @@index([userId])
+  @@map("household_members")
+}
+
+model Device {
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @db.Uuid
+  householdId String        @map("household_id") @db.Uuid
+  name       String         @db.VarChar(80)
+  platform   DevicePlatform
+  metadata   Json           @default("{}") @db.JsonB
+  lastSeenAt DateTime?      @db.Timestamptz(6)
+  revokedAt  DateTime?      @db.Timestamptz(6)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(6)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  sessions  Session[]
+
+  @@index([householdId])
+  @@index([userId])
+  @@map("devices")
+}
+
+model Session {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @db.Uuid
+  deviceId         String    @db.Uuid
+  refreshTokenHash String    @unique @db.Text
+  familyId         String    @db.Uuid
+  expiresAt        DateTime  @db.Timestamptz(6)
+  revokedAt        DateTime? @db.Timestamptz(6)
+  createdAt        DateTime  @default(now()) @db.Timestamptz(6)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("sessions")
+}
+
+model Conversation {
+  id          String   @id @default(uuid()) @db.Uuid
+  householdId String   @map("household_id") @db.Uuid
+  createdById String   @db.Uuid
+  title       String?  @db.VarChar(120)
+  locale      String   @default("en-IN") @db.VarChar(16)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  createdBy User      @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  messages  Message[]
+
+  @@index([householdId, updatedAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             String      @id @default(uuid()) @db.Uuid
+  householdId    String      @map("household_id") @db.Uuid
+  conversationId String      @db.Uuid
+  role           MessageRole
+  content        String      @db.Text
+  locale         String      @default("en-IN") @db.VarChar(16)
+  metadata       Json        @default("{}") @db.JsonB
+  createdAt      DateTime    @default(now()) @db.Timestamptz(6)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([householdId])
+  @@map("messages")
+}
+
+model MemoryItem {
+  id          String    @id @default(uuid()) @db.Uuid
+  householdId String    @map("household_id") @db.Uuid
+  scope       String    @default("household") @db.VarChar(32)
+  ownerUserId String?   @map("owner_user_id") @db.Uuid
+  key         String    @db.VarChar(120)
+  valueEnc    String    @db.Text
+  metadata    Json      @default("{}") @db.JsonB
+  expiresAt   DateTime? @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  owner     User?     @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, key])
+  @@index([householdId, ownerUserId])
+  @@map("memory_items")
+}
+
+model EmergencyContact {
+  id           String   @id @default(uuid()) @db.Uuid
+  householdId  String   @map("household_id") @db.Uuid
+  name         String   @db.VarChar(80)
+  relationship String   @db.VarChar(60)
+  phoneEnc     String   @db.Text
+  priority     Int      @default(1)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, priority])
+  @@map("emergency_contacts")
+}
+
+model EmergencyEvent {
+  id          String               @id @default(uuid()) @db.Uuid
+  householdId String               @map("household_id") @db.Uuid
+  status      EmergencyEventStatus @default(TRIGGERED)
+  payload     Json                 @default("{}") @db.JsonB
+  triggeredAt DateTime             @default(now()) @db.Timestamptz(6)
+  resolvedAt  DateTime?            @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, triggeredAt])
+  @@map("emergency_events")
+}
+
+model Notification {
+  id          String    @id @default(uuid()) @db.Uuid
+  householdId String    @map("household_id") @db.Uuid
+  userId      String?   @db.Uuid
+  type        String    @db.VarChar(64)
+  title       String    @db.VarChar(140)
+  body        String    @db.Text
+  data        Json      @default("{}") @db.JsonB
+  readAt      DateTime? @db.Timestamptz(6)
+  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, createdAt])
+  @@map("notifications")
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  endpoint  String   @unique @db.Text
+  keysJson  Json     @db.JsonB
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}
+
+model MediaAsset {
+  id          String   @id @default(uuid()) @db.Uuid
+  householdId String   @map("household_id") @db.Uuid
+  title       String   @db.VarChar(160)
+  mimeType    String   @db.VarChar(100)
+  storageKey  String   @db.Text
+  sizeBytes   BigInt
+  durationMs  Int?
+  metadata    Json     @default("{}") @db.JsonB
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, createdAt])
+  @@map("media_assets")
+}
+
+model VoiceSettings {
+  id              String   @id @default(uuid()) @db.Uuid
+  userId          String   @unique @db.Uuid
+  preferredLocale String   @default("en-IN") @db.VarChar(16)
+  wakeWordEnabled Boolean  @default(false)
+  speechRate      Float    @default(1.0)
+  voiceProfile    String   @default("default") @db.VarChar(64)
+  updatedAt       DateTime @updatedAt @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("voice_settings")
+}
+
+model AiInferenceNode {
+  id              String       @id @default(uuid()) @db.Uuid
+  householdId     String       @map("household_id") @db.Uuid
+  name            String       @db.VarChar(80)
+  status          AiNodeStatus @default(OFFLINE)
+  tokenHash       String       @unique @db.Text
+  capabilities    Json         @default("{}") @db.JsonB
+  models          Json         @default("{}") @db.JsonB
+  metrics         Json         @default("{}") @db.JsonB
+  lastHeartbeatAt DateTime?    @db.Timestamptz(6)
+  createdAt       DateTime     @default(now()) @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @db.Timestamptz(6)
+
+  household Household      @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  jobs      InferenceJob[]
+
+  @@index([householdId, status])
+  @@map("ai_inference_nodes")
+}
+
+model InferenceJob {
+  id          String             @id @default(uuid()) @db.Uuid
+  householdId String             @map("household_id") @db.Uuid
+  nodeId      String?            @db.Uuid
+  jobType     String             @db.VarChar(40)
+  policy      InferenceJobPolicy @default(REJECT_WHEN_OFFLINE)
+  status      InferenceJobStatus @default(QUEUED)
+  inputRef    Json               @default("{}") @db.JsonB
+  resultRef   Json?              @db.JsonB
+  errorCode   String?            @db.VarChar(64)
+  createdAt   DateTime           @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime           @updatedAt @db.Timestamptz(6)
+
+  household Household        @relation(fields: [householdId], references: [id], onDelete: Cascade)
+  node      AiInferenceNode? @relation(fields: [nodeId], references: [id], onDelete: SetNull)
+
+  @@index([householdId, status, createdAt])
+  @@map("inference_jobs")
+}
+
+model ConsentRecord {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  scope      String    @db.VarChar(80)
+  granted    Boolean
+  version    String    @db.VarChar(32)
+  recordedAt DateTime  @default(now()) @db.Timestamptz(6)
+  revokedAt  DateTime? @db.Timestamptz(6)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, scope])
+  @@map("consent_records")
+}
+
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  householdId String?  @map("household_id") @db.Uuid
+  actorUserId String?  @db.Uuid
+  action      String   @db.VarChar(120)
+  resource    String   @db.VarChar(120)
+  resourceId  String?  @db.VarChar(120)
+  metadata    Json     @default("{}") @db.JsonB
+  ipHash      String?  @db.VarChar(128)
+  createdAt   DateTime @default(now()) @db.Timestamptz(6)
+
+  household Household? @relation(fields: [householdId], references: [id], onDelete: SetNull)
+  actor     User?      @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  @@index([householdId, createdAt])
+  @@index([actorUserId, createdAt])
+  @@map("audit_logs")
+}

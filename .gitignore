@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Environment & Secrets (NEVER commit real secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+secrets/
+
+# Logs & Coverage
+logs/
+*.log
+coverage/
+
+# Android / Gradle
+apps/android/.gradle/
+apps/android/local.properties
+apps/android/app/build/
+apps/android/build/
+apps/android/*.iml
+.idea/
+
+# Python / AI Node
+apps/ai-node/.venv/
+apps/ai-node/__pycache__/
+**/__pycache__/
+*.pyc
+apps/ai-node/models/
+
+# Backups & Local Data
+*.sql.gz
+*.sql.gpg
+*.dump
+postgres_data/
+redis_data/
+
+# OS
+.DS_Store
+Thumbs.db
+

@@ -1,0 +1,333 @@
+# HARI HOME AI
+## Multi-Platform Production Implementation Master Prompt
+
+### 1. Project objective
+
+Build Hari Home AI as a production-grade multilingual household AI assistant with three primary components:
+
+1. Native Android mobile application.
+2. Installable Progressive Web Application (PWA).
+3. Centralized production backend and AI inference infrastructure.
+
+The PWA and Android application must operate as two clients of the same platform, sharing business logic through the backend, API contracts, authentication and database.
+
+Do not build two independent systems.
+
+### 2. Approved technology architecture
+
+**PWA**
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Reusable component architecture
+- Web App Manifest
+- Service Worker
+- Web Push notifications
+- Responsive mobile-first design
+
+**Android**
+- Kotlin
+- Jetpack Compose
+- MVVM
+- Clean Architecture
+- Hilt
+- Coroutines and Flow
+- Room for local cache
+- Android Media3
+
+**Backend**
+- Node.js
+- TypeScript
+- NestJS or Fastify
+- Prisma ORM
+- REST API
+- WebSocket gateway
+- Redis queues and cache
+- Pino structured logging
+
+**Database**
+- PostgreSQL 17
+- UUID primary keys
+- Migrations
+- Foreign keys and constraints
+- JSONB where appropriate
+- Row-Level Security
+- Household-level tenant isolation
+
+**Infrastructure**
+- Hostinger KVM 2
+- Ubuntu 24.04 LTS
+- Docker Compose
+- Caddy
+- Redis 7
+- PostgreSQL 17
+- HTTPS
+- Automated backup and monitoring
+
+**AI inference node**
+- Windows 11
+- Intel i7 4th Generation
+- NVIDIA RTX 2060 Super 8 GB
+- 16 GB RAM initially
+- Ollama
+- Whisper.cpp
+- Multilingual TTS
+- Local wake-word processing where supported
+
+### 3. Monorepo structure
+
+Create and document the following structure:
+
+hari-home-ai/
+- apps/
+  - pwa/
+  - android/
+  - backend/
+  - ai-node/
+- packages/
+  - api-contracts/
+  - shared-types/
+  - validation/
+  - design-tokens/
+- database/
+  - prisma/
+  - migrations/
+  - seeds/
+  - policies/
+- infrastructure/
+  - docker/
+  - caddy/
+  - scripts/
+  - monitoring/
+  - backup/
+- docs/
+  - architecture/
+  - api/
+  - database/
+  - security/
+  - deployment/
+  - testing/
+  - decisions/
+- .github/
+  - workflows/
+
+Keep native Android source in its appropriate Android project structure. Do not force Kotlin code into the TypeScript build.
+
+### 4. PWA architecture requirements
+
+Build a fully installable PWA.
+
+Requirements:
+- Web App Manifest.
+- Service worker.
+- Install prompts where supported.
+- Custom icons and application branding.
+- Responsive layouts.
+- Offline fallback screen.
+- Controlled caching of static assets.
+- Secure authentication.
+- Session expiry and logout.
+- Push notification subscription and revocation.
+- API connectivity indicators.
+- Accessible forms and navigation.
+- Mobile touch-friendly interactions.
+- Desktop and tablet layouts.
+- Error boundaries and loading states.
+
+Do not cache sensitive household data in public caches. Do not store authentication secrets in localStorage. Use a security-reviewed session design, preferably a backend-for-frontend approach with secure HttpOnly cookies for the PWA.
+
+### 5. PWA feature requirements
+
+Implement the following modules:
+
+1. Authentication and onboarding.
+2. Household dashboard.
+3. Voice assistant interface.
+4. Conversation history.
+5. Family profiles.
+6. Emergency contacts.
+7. Memory management.
+8. Language and voice settings.
+9. Media library.
+10. Audio player.
+11. AI inference node status.
+12. Device management.
+13. Notifications.
+14. Privacy and security.
+15. Account settings.
+
+All modules must consume the shared backend API.
+
+### 6. Native Android architecture
+
+The Android app must support:
+- Wake phrases "Hey Hari" and "હે હરી", subject to actual wake-word model validation.
+- Foreground microphone service where permitted.
+- Screen-off voice operation subject to Android OS restrictions.
+- Voice activity detection.
+- Continuous conversational sessions.
+- Multilingual speech.
+- Media playback.
+- Push notifications.
+- Device permissions.
+- Secure authentication.
+- Household management.
+- Emergency workflows.
+
+Do not claim reliable background listening until verified on real Android devices and supported OS versions.
+
+### 7. Shared API architecture
+
+Define versioned APIs under `/api/v1`.
+
+Create common API contracts for:
+- Authentication
+- Users
+- Households
+- Members
+- Devices
+- Conversations
+- Messages
+- Memory
+- Emergency contacts
+- Emergency events
+- Notifications
+- Media
+- AI inference
+- Voice settings
+- Audit logs
+
+Use consistent validation, error responses, pagination, authorization and rate limiting.
+
+Both PWA and Android must use the same contracts.
+
+### 8. AI architecture
+
+The Windows desktop is an optional local inference node.
+
+Use:
+- Whisper.cpp for speech recognition.
+- Ollama for local LLM inference.
+- A validated multilingual TTS engine.
+- A validated custom wake-word model for the chosen wake phrases.
+
+Use a secure outbound connection to the VPS.
+
+Never expose Ollama, PostgreSQL, Redis or inference-node ports publicly.
+
+If the AI node disconnects:
+- Mark it offline.
+- Reject or defer inference jobs according to job policy.
+- Display a clear status to both clients.
+- Never fabricate AI output.
+
+### 9. Security requirements
+
+Implement:
+- Argon2id password hashing.
+- Secure access and refresh-token lifecycle.
+- Token rotation and revocation.
+- Device session management.
+- Household-level authorization.
+- PostgreSQL RLS.
+- Encryption for sensitive data.
+- Secrets outside source control.
+- HTTPS everywhere.
+- WebSocket authentication.
+- Rate limiting.
+- Audit logging.
+- Backup encryption.
+- Restore testing.
+- Consent and permission records.
+
+### 10. UI and design system
+
+Use the approved premium dark visual direction.
+
+Core colors:
+- Background: #111318
+- Secondary: #1A1F29
+- Primary accent: #3686F5
+- Subtle purple accents.
+
+Design characteristics:
+- Premium and minimal.
+- Apple-inspired visual quality.
+- Spacious layout.
+- Smooth but restrained animation.
+- Clear accessibility states.
+- Consistent typography.
+- Responsive components.
+- Voice orb with distinct listening, processing, speaking and offline states.
+
+Create reusable design tokens and components for both platforms. Native Android may use platform-specific implementations while preserving the same visual language.
+
+### 11. PWA and Android capability separation
+
+Do not assume browser capabilities equal native Android capabilities.
+
+PWA must support active-session microphone interaction but must not promise always-on microphone monitoring, dependable screen-off wake-word detection or unrestricted background audio capture.
+
+Implement feature detection and display supported capabilities accurately.
+
+### 12. Production engineering
+
+Establish:
+- Development, staging and production environments.
+- Environment-variable templates.
+- CI checks.
+- Type checking.
+- Linting.
+- Unit tests.
+- Integration tests.
+- API contract tests.
+- PWA installability tests.
+- Android device tests.
+- Security tests.
+- Database migration validation.
+- Backup and restore procedures.
+- Health checks.
+- Monitoring and alerting.
+- Deployment and rollback documentation.
+
+### 13. Implementation governance
+
+Work phase by phase.
+
+For each phase:
+1. Inspect the current repository.
+2. Read the existing architecture and decisions.
+3. Identify dependencies.
+4. Prepare an implementation checklist.
+5. Implement only the authorized phase.
+6. Run relevant tests.
+7. Resolve errors.
+8. Document changes.
+9. Report completed and incomplete work.
+10. Wait for approval before moving to the next phase.
+
+Never replace working modules without inspecting them.
+
+Never use mock data as production functionality.
+
+Never claim a feature is complete unless its implementation and tests have been verified.
+
+### 14. Immediate execution instruction
+
+Begin with Phase 0: project foundation and architecture.
+
+Establish the monorepo, PWA application scaffold, Android project scaffold, backend scaffold, shared contracts, design tokens, infrastructure documentation and engineering standards.
+
+Do not begin later feature phases automatically.
+
+Deliver a Phase 0 completion report with:
+- Files created.
+- Architecture decisions.
+- Dependencies.
+- Commands to run.
+- Tests executed.
+- Issues remaining.
+- Recommended next phase.
+
+**The project is not production-ready merely because scaffolding exists. All production claims must be supported by working implementation and verification.**
