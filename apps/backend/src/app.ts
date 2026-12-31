@@ -31,6 +31,7 @@ import { registerAiNodeRoutes } from "./routes/ai-nodes.js";
 import { registerAuditLogRoutes } from "./routes/audit-logs.js";
 import { registerUserRoutes } from "./routes/users.js";
 import { registerMediaRoutes } from "./routes/media.js";
+import { registerRoutineRoutes } from "./routes/routines.js";
 import { householdEvents } from "./lib/events.js";
 
 export interface AppDependencies {
@@ -137,6 +138,7 @@ export async function buildApp(
     await registerAuditLogRoutes(app, deps.prisma, requireAuth);
     await registerUserRoutes(app, deps.prisma, requireAuth);
     await registerMediaRoutes(app, deps.prisma, requireAuth);
+    await registerRoutineRoutes(app, deps.prisma, requireAuth);
   }
 
   app.get(`${API_BASE_PATH}`, async () => ({

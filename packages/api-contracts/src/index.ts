@@ -65,6 +65,10 @@ export const API_ROUTES = {
     root: `${API_BASE_PATH}/media`,
     byId: (assetId: string) => `${API_BASE_PATH}/media/${assetId}`,
   },
+  routines: {
+    root: `${API_BASE_PATH}/routines`,
+    byId: (routineId: string) => `${API_BASE_PATH}/routines/${routineId}`,
+  },
   aiInference: {
     nodes: `${API_BASE_PATH}/ai/nodes`,
     nodeStatus: `${API_BASE_PATH}/ai/nodes/status`,
@@ -250,6 +254,17 @@ export interface MediaAssetDTO {
   storageKey: string;
   sizeBytes: number;
   durationMs: number | null;
+  createdAt: ISODateString;
+}
+
+export interface RoutineDTO {
+  id: UUID;
+  name: string;
+  scheduleTime: string;
+  repeatRule: "Daily" | "Weekdays" | "Weekends" | "Once";
+  actionSummary: string;
+  isActive: boolean;
+  lastRunAt: ISODateString | null;
   createdAt: ISODateString;
 }
 

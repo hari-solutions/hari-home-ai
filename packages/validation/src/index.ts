@@ -211,6 +211,25 @@ export const assetIdParamSchema = z.object({
   assetId: uuidSchema,
 });
 
+export const routineIdParamSchema = z.object({
+  routineId: uuidSchema,
+});
+
+export const createRoutineSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  scheduleTime: z.string().regex(/^\d{2}:\d{2}$/, "Use HH:MM 24-hour format"),
+  repeatRule: z.enum(["Daily", "Weekdays", "Weekends", "Once"]).default("Daily"),
+  actionSummary: z.string().trim().min(1).max(240).default("Voice reminder"),
+});
+
+export const updateRoutineSchema = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  scheduleTime: z.string().regex(/^\d{2}:\d{2}$/).optional(),
+  repeatRule: z.enum(["Daily", "Weekdays", "Weekends", "Once"]).optional(),
+  actionSummary: z.string().trim().min(1).max(240).optional(),
+  isActive: z.boolean().optional(),
+});
+
 export const backendEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
   APP_ENV: z.enum(["development", "staging", "production"]).default("development"),

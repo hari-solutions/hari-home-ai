@@ -26,7 +26,7 @@ DECLARE
 BEGIN
   FOREACH t IN ARRAY ARRAY[
     'devices', 'conversations', 'messages', 'emergency_contacts', 'emergency_events',
-    'notifications', 'media_assets', 'ai_inference_nodes', 'inference_jobs', 'audit_logs'
+    'notifications', 'media_assets', 'ai_inference_nodes', 'inference_jobs', 'routines', 'audit_logs'
   ] LOOP
     EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', t);
     EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', t);

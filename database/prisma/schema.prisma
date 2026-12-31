@@ -105,6 +105,7 @@ model Household {
   mediaAssets       MediaAsset[]
   aiNodes           AiInferenceNode[]
   inferenceJobs     InferenceJob[]
+  routines          Routine[]
   auditLogs         AuditLog[]
 
   @@map("households")
@@ -382,4 +383,23 @@ model AuditLog {
   @@index([householdId, createdAt])
   @@index([actorUserId, createdAt])
   @@map("audit_logs")
+}
+
+model Routine {
+  id            String    @id @default(uuid()) @db.Uuid
+  householdId   String    @map("household_id") @db.Uuid
+  createdById   String    @map("created_by_id") @db.Uuid
+  name          String    @db.VarChar(120)
+  scheduleTime  String    @map("schedule_time") @db.VarChar(16)
+  repeatRule    String    @default("Daily") @map("repeat_rule") @db.VarChar(32)
+  actionSummary String    @default("Voice reminder") @map("action_summary") @db.VarChar(240)
+  isActive      Boolean   @default(true) @map("is_active")
+  lastRunAt     DateTime? @map("last_run_at") @db.Timestamptz(6)
+  createdAt     DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(6)
+
+  household Household @relation(fields: [householdId], references: [id], onDelete: Cascade)
+
+  @@index([householdId, isActive])
+  @@map("routines")
 }

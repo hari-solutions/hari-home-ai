@@ -9,23 +9,24 @@ import androidx.compose.ui.graphics.Color
  * Mirrors packages/design-tokens/tokens.json for visual parity with the PWA.
  */
 object HariColors {
-    val BackgroundPrimary = Color(0xFF111318)
-    val BackgroundSecondary = Color(0xFF1A1F29)
-    val BackgroundElevated = Color(0xFF212734)
+    val BackgroundPrimary = Color(0xFF0B0F19)
+    val BackgroundSecondary = Color(0xFF141B2A)
+    val BackgroundElevated = Color(0xFF1A2233)
     val AccentPrimary = Color(0xFF3686F5)
-    val AccentPurple = Color(0xFF7C5CFF)
-    val AccentPurpleSoft = Color(0xFF9B87F5)
-    val TextPrimary = Color(0xFFF5F7FA)
-    val TextSecondary = Color(0xFFA7B0C0)
-    val StatusSuccess = Color(0xFF30D158)
-    val StatusWarning = Color(0xFFFFD60A)
-    val StatusDanger = Color(0xFFFF453A)
-    val StatusOffline = Color(0xFF6E7787)
+    val AccentPurple = Color(0xFF8257F5)
+    val AccentCyan = Color(0xFF35C9FF)
+    val TextPrimary = Color(0xFFF5F7FC)
+    val TextSecondary = Color(0xFFA0AABD)
+    val StatusSuccess = Color(0xFF20C997)
+    val StatusWarning = Color(0xFFF5B942)
+    val StatusDanger = Color(0xFFF05265)
+    val StatusOffline = Color(0xFF6E7B91)
 }
 
 private val HariDarkColorScheme = darkColorScheme(
     primary = HariColors.AccentPrimary,
     secondary = HariColors.AccentPurple,
+    tertiary = HariColors.AccentCyan,
     background = HariColors.BackgroundPrimary,
     surface = HariColors.BackgroundSecondary,
     onPrimary = Color.White,
@@ -41,4 +42,3 @@ fun HariHomeTheme(content: @Composable () -> Unit) {
         content = content,
     )
 }
-
