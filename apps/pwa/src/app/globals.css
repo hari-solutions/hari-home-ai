@@ -11,5 +11,33 @@ body {
   font-family: var(--font-sans);
   min-height: 100%;
   -webkit-font-smoothing: antialiased;
+  background-image: var(--hero-glow);
+  background-attachment: fixed;
 }
 
+/* WCAG 2.2 AA visible focus rings */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Subtle glass surface utility */
+.hari-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(14px);
+}
+
+/* Reduced motion preference (WCAG 2.2) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

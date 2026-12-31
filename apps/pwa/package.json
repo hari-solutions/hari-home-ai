@@ -14,6 +14,7 @@
     "@hari-home-ai/api-contracts": "workspace:*",
     "@hari-home-ai/design-tokens": "workspace:*",
     "@hari-home-ai/shared-types": "workspace:*",
+    "lucide-react": "^1.98.0",
     "next": "^15.1.3",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
@@ -28,4 +29,3 @@
     "typescript": "^5.7.2"
   }
 }
-

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Mic, Send, Square, Volume2, VolumeX } from "lucide-react";
 import {
   API_ROUTES,
   type ConversationDTO,
@@ -15,12 +16,15 @@ import type {
   VoiceOrbState,
 } from "@hari-home-ai/shared-types";
 import { AppShell } from "@/components/AppShell";
-import { VoiceOrb } from "@/components/VoiceOrb";
+import { HariOrb, VoiceVisualizer } from "@/components/HariOrb";
+import { StatusBadge } from "@/components/ui/StatusBadge";
+import { useToast } from "@/components/ui/ToastProvider";
 import { ApiRequestError, apiRequest } from "@/lib/api-client";
 import { detectPwaCapabilities } from "@/lib/capabilities";
 
 export default function AssistantPage() {
   const router = useRouter();
+  const { notify } = useToast();
   const [orbState, setOrbState] = useState<VoiceOrbState>("offline");
   const [nodeStatus, setNodeStatus] = useState<"ONLINE" | "OFFLINE">("OFFLINE");
   const [locale, setLocale] = useState<SupportedLocale>("en-IN");
@@ -30,43 +34,7 @@ export default function AssistantPage() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [micAvailable, setMicAvailable] = useState(false);
   const [speakReplies, setSpeakReplies] = useState(false);
-
-  function startPushToTalk() {
-    if (typeof window === "undefined") return;
-    const SR =
-      (window as unknown as Record<string, unknown>).SpeechRecognition ??
-      (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
-    if (typeof SR !== "function") {
-      setStatusMessage("Browser speech recognition is unavailable here; type your message instead.");
-      return;
-    }
-    const recognition = new (SR as new () => {
-      lang: string;
-      interimResults: boolean;
-      maxAlternatives: number;
-      onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-      onerror: (() => void) | null;
-      onend: (() => void) | null;
-      start: () => void;
-    })();
-    recognition.lang = locale;
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-    setOrbState("listening");
-    setStatusMessage("Listening (active browser session)...");
-    recognition.onresult = (event) => {
-      const transcript = event.results[0]?.[0]?.transcript ?? "";
-      if (transcript) setPrompt(transcript);
-    };
-    recognition.onerror = () => {
-      setOrbState(nodeStatus === "ONLINE" ? "idle" : "offline");
-      setStatusMessage("Could not capture speech. Check microphone permission.");
-    };
-    recognition.onend = () => {
-      setOrbState(nodeStatus === "ONLINE" ? "idle" : "offline");
-    };
-    recognition.start();
-  }
+  const recognitionRef = useRef<{ stop: () => void } | null>(null);
 
   useEffect(() => {
     setMicAvailable(detectPwaCapabilities().activeSessionMicrophone);
@@ -89,7 +57,6 @@ export default function AssistantPage() {
       });
   }, [router]);
 
-  // Subscribe to live WebSocket updates for assistant replies & node status.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const wsProto = window.location.protocol === "https:" ? "wss:" : "ws:";
@@ -136,6 +103,61 @@ export default function AssistantPage() {
     return () => ws.close();
   }, [conversationId, locale, speakReplies]);
 
+  function startPushToTalk() {
+    if (typeof window === "undefined") return;
+    const SR =
+      (window as unknown as Record<string, unknown>).SpeechRecognition ??
+      (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
+    if (typeof SR !== "function") {
+      setStatusMessage("Browser speech recognition is unavailable here; type your message below.");
+      return;
+    }
+    const recognition = new (SR as new () => {
+      lang: string;
+      interimResults: boolean;
+      maxAlternatives: number;
+      onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+      onerror: ((e: { error?: string }) => void) | null;
+      onend: (() => void) | null;
+      start: () => void;
+      stop: () => void;
+    })();
+    recognition.lang = locale;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    recognitionRef.current = recognition;
+    setOrbState("listening");
+    setStatusMessage("Listening in active browser session...");
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript ?? "";
+      if (transcript) setPrompt(transcript);
+    };
+    recognition.onerror = (e) => {
+      if (e?.error === "not-allowed") {
+        setOrbState("permission_denied");
+        setStatusMessage("Microphone permission denied by the browser.");
+      } else {
+        setOrbState("error");
+        setStatusMessage("Could not capture speech. Try again or type your message.");
+      }
+    };
+    recognition.onend = () => {
+      recognitionRef.current = null;
+      setOrbState((prev) => (prev === "listening" ? (nodeStatus === "ONLINE" ? "idle" : "offline") : prev));
+    };
+    recognition.start();
+  }
+
+  function handleStopOrInterrupt() {
+    recognitionRef.current?.stop();
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setOrbState("interrupted");
+    setStatusMessage("Session interrupted.");
+    notify("Voice session interrupted", "info");
+  }
+
   async function refreshMessages(convoId: string) {
     const res = await apiRequest<PaginatedResponse<MessageDTO>>(
       API_ROUTES.conversations.messages(convoId),
@@ -176,7 +198,7 @@ export default function AssistantPage() {
           inputRef: { conversationId: activeId },
         }),
       });
-      setStatusMessage("Waiting for response from your local AI inference node...");
+      setStatusMessage("Queued on your local AI inference node...");
       setTimeout(() => {
         if (activeId) void refreshMessages(activeId).catch(() => undefined);
       }, 4000);
@@ -185,7 +207,7 @@ export default function AssistantPage() {
         router.replace("/login");
         return;
       }
-      setOrbState(nodeStatus === "ONLINE" ? "idle" : "offline");
+      setOrbState(nodeStatus === "ONLINE" ? "error" : "offline");
       setStatusMessage(
         err instanceof Error
           ? err.message
@@ -197,78 +219,108 @@ export default function AssistantPage() {
   return (
     <AppShell
       title="Voice Assistant"
-      subtitle={`Active locale: ${locale}. Always-on wake word and screen-off listening require the native Android client.`}
+      subtitle="Active-session push-to-talk and multilingual chat. Always-on wake word is reserved for native Android."
     >
-      <section className="flex flex-col items-center gap-6 rounded-2xl border border-white/10 bg-surface p-8">
-        <VoiceOrb state={orbState} />
-        <p className="text-xs text-[#6E7787]">
-          AI Node:{" "}
-          <span className={nodeStatus === "ONLINE" ? "text-status-success" : "text-status-offline"}>
-            {nodeStatus}
-          </span>
-          {" · "}
-          Active-Session Microphone: {micAvailable ? "Supported" : "Unavailable"}
-          {" · "}
-          Always-On Wake Word: Not supported in PWA
-        </p>
-
-        {messages.length > 0 && (
-          <div className="w-full max-w-2xl space-y-3 rounded-xl border border-white/5 bg-canvas/70 p-4">
-            {messages.map((m) => (
-              <div
-                key={m.id}
-                className={`rounded-lg px-4 py-2.5 text-sm ${
-                  m.role === "USER"
-                    ? "ml-8 bg-accent/20 text-[#F5F7FA]"
-                    : "mr-8 bg-elevated text-[#F5F7FA]"
-                }`}
-              >
-                <p className="mb-0.5 text-[11px] uppercase tracking-wider text-[#6E7787]">
-                  {m.role === "USER" ? "You" : "Hari"}
-                </p>
-                <p className="whitespace-pre-wrap">{m.content}</p>
-              </div>
-            ))}
+      <section className="hari-card flex flex-col items-center gap-6 rounded-3xl p-6 sm:p-10">
+        <div className="flex w-full flex-wrap items-center justify-between gap-3">
+          <StatusBadge
+            tone={nodeStatus === "ONLINE" ? "success" : "offline"}
+            label={nodeStatus === "ONLINE" ? "AI Node Online" : "AI Node Offline"}
+          />
+          <div className="flex items-center gap-2">
+            <label htmlFor="assistant-locale" className="sr-only">
+              Assistant language
+            </label>
+            <select
+              id="assistant-locale"
+              value={locale}
+              onChange={(e) => setLocale(e.target.value as SupportedLocale)}
+              className="rounded-xl border border-white/10 bg-elevated px-3 py-1.5 text-xs font-medium text-ink-primary"
+            >
+              <option value="en-IN">English (IN)</option>
+              <option value="gu-IN">ગુજરાતી (Gujarati)</option>
+              <option value="hi-IN">हिन्दी (Hindi)</option>
+            </select>
+            <button
+              type="button"
+              onClick={() => setSpeakReplies((v) => !v)}
+              aria-pressed={speakReplies}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-elevated px-3 py-1.5 text-xs font-medium text-ink-secondary hover:text-ink-primary"
+            >
+              {speakReplies ? <Volume2 className="h-3.5 w-3.5 text-accent-cyan" /> : <VolumeX className="h-3.5 w-3.5" />}
+              <span>{speakReplies ? "Speech On" : "Speech Off"}</span>
+            </button>
           </div>
-        )}
+        </div>
+
+        <HariOrb state={orbState} size="lg" />
+        <VoiceVisualizer active={orbState === "listening" || orbState === "speaking"} />
 
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
             onClick={startPushToTalk}
             disabled={!micAvailable}
-            className="rounded-lg border border-accent/40 bg-accent/15 px-4 py-2 text-xs font-medium text-accent hover:bg-accent/25 disabled:opacity-40"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-accent to-accent-purple px-5 py-2.5 text-sm font-medium text-white shadow-glow-blue transition hover:opacity-95 disabled:opacity-40"
           >
-            Push to Talk ({locale})
+            <Mic className="h-4 w-4" aria-hidden="true" />
+            <span>Push to Talk</span>
           </button>
-          <label className="flex items-center gap-2 text-xs text-[#A7B0C0]">
-            <input
-              type="checkbox"
-              checked={speakReplies}
-              onChange={(e) => setSpeakReplies(e.target.checked)}
-            />
-            Speak replies aloud
-          </label>
+          {(orbState === "listening" || orbState === "speaking" || orbState === "processing") && (
+            <button
+              type="button"
+              onClick={handleStopOrInterrupt}
+              className="inline-flex items-center gap-2 rounded-xl border border-status-warning/40 bg-status-warning/15 px-4 py-2.5 text-sm font-medium text-status-warning"
+            >
+              <Square className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Stop / Interrupt</span>
+            </button>
+          )}
         </div>
 
-        <form onSubmit={handleSubmit} className="flex w-full max-w-2xl gap-3">
+        {messages.length > 0 && (
+          <div
+            aria-label="Conversation transcript"
+            className="w-full max-w-2xl space-y-3 rounded-2xl border border-white/10 bg-canvas/75 p-4"
+          >
+            {messages.map((m) => (
+              <div
+                key={m.id}
+                className={`rounded-xl px-4 py-3 text-sm ${
+                  m.role === "USER"
+                    ? "ml-6 border border-accent/25 bg-accent/15 text-ink-primary"
+                    : "mr-6 border border-white/5 bg-elevated text-ink-primary"
+                }`}
+              >
+                <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                  {m.role === "USER" ? "You" : "Hari"}
+                </p>
+                <p className="whitespace-pre-wrap leading-relaxed">{m.content}</p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="flex w-full max-w-2xl gap-2.5">
           <input
             type="text"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="Ask Hari Home AI..."
-            className="flex-1 rounded-lg border border-white/10 bg-elevated px-4 py-2.5 text-sm text-[#F5F7FA] focus:border-accent focus:outline-none"
+            placeholder="Type a message or use Push to Talk..."
+            className="flex-1 rounded-xl border border-white/10 bg-elevated px-4 py-3 text-sm text-ink-primary placeholder:text-ink-muted focus:border-accent-cyan focus:outline-none"
           />
           <button
             type="submit"
-            className="rounded-lg bg-accent px-5 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
+            aria-label="Send message"
+            className="inline-flex items-center gap-2 rounded-xl bg-accent px-5 py-3 text-sm font-medium text-white hover:bg-accent-hover"
           >
-            Send
+            <Send className="h-4 w-4" aria-hidden="true" />
+            <span className="hidden sm:inline">Send</span>
           </button>
         </form>
 
         {statusMessage && (
-          <p role="status" className="max-w-2xl text-center text-sm text-[#A7B0C0]">
+          <p role="status" className="max-w-2xl text-center text-xs text-ink-secondary">
             {statusMessage}
           </p>
         )}

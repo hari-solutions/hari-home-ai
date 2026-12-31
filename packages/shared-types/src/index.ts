@@ -12,7 +12,15 @@ export type HouseholdRole = "OWNER" | "ADMIN" | "ADULT" | "CHILD" | "GUEST";
 
 export type DevicePlatform = "ANDROID" | "PWA_DESKTOP" | "PWA_MOBILE" | "AI_NODE";
 
-export type VoiceOrbState = "idle" | "listening" | "processing" | "speaking" | "offline";
+export type VoiceOrbState =
+  | "idle"
+  | "listening"
+  | "processing"
+  | "speaking"
+  | "interrupted"
+  | "offline"
+  | "permission_denied"
+  | "error";
 
 export type AiNodeStatus = "ONLINE" | "OFFLINE" | "DEGRADED" | "MAINTENANCE";
 

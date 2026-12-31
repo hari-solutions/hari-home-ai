@@ -1,37 +1,80 @@
+/* ============================================================================
+ * Hari Home AI — Three-Layer Design Tokens (Primitive -> Semantic -> Component)
+ * ============================================================================ */
+
 :root {
-  --bg-primary: #111318;
-  --bg-secondary: #1a1f29;
-  --bg-elevated: #212734;
-  --bg-surface-hover: #283040;
+  /* Layer 1: Primitives */
+  --hari-navy-950: #0b0f19;
+  --hari-navy-900: #141b2a;
+  --hari-navy-850: #1a2233;
+  --hari-navy-800: #212b40;
+  --hari-blue-500: #3686f5;
+  --hari-blue-400: #4e96f7;
+  --hari-purple-500: #8257f5;
+  --hari-purple-400: #a082f8;
+  --hari-cyan-400: #35c9ff;
+  --hari-emerald-400: #20c997;
+  --hari-amber-400: #f5b942;
+  --hari-rose-500: #f05265;
+  --hari-slate-50: #f5f7fc;
+  --hari-slate-300: #a0aabd;
+  --hari-slate-500: #6e7b91;
+
+  /* Layer 2: Semantic */
+  --bg-primary: var(--hari-navy-950);
+  --bg-secondary: var(--hari-navy-900);
+  --bg-elevated: var(--hari-navy-850);
+  --bg-surface-hover: var(--hari-navy-800);
+  --bg-glass: rgba(20, 27, 42, 0.72);
 
   --border-subtle: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.16);
-  --border-focus: #3686f5;
+  --border-focus: var(--hari-cyan-400);
+  --border-glow: rgba(54, 134, 245, 0.35);
 
-  --text-primary: #f5f7fa;
-  --text-secondary: #a7b0c0;
-  --text-muted: #6e7787;
-  --text-inverse: #0b0d12;
+  --text-primary: var(--hari-slate-50);
+  --text-secondary: var(--hari-slate-300);
+  --text-muted: var(--hari-slate-500);
+  --text-inverse: var(--hari-navy-950);
 
-  --accent-primary: #3686f5;
-  --accent-primary-hover: #4c95f7;
+  --accent-primary: var(--hari-blue-500);
+  --accent-primary-hover: var(--hari-blue-400);
   --accent-primary-muted: rgba(54, 134, 245, 0.16);
-  --accent-purple: #7c5cff;
-  --accent-purple-soft: #9b87f5;
-  --accent-purple-muted: rgba(124, 92, 255, 0.16);
+  --accent-purple: var(--hari-purple-500);
+  --accent-purple-soft: var(--hari-purple-400);
+  --accent-purple-muted: rgba(130, 87, 245, 0.16);
+  --accent-cyan: var(--hari-cyan-400);
+  --accent-cyan-muted: rgba(53, 201, 255, 0.15);
 
-  --status-success: #30d158;
-  --status-warning: #ffd60a;
-  --status-danger: #ff453a;
-  --status-offline: #6e7787;
+  --status-success: var(--hari-emerald-400);
+  --status-warning: var(--hari-amber-400);
+  --status-danger: var(--hari-rose-500);
+  --status-offline: var(--hari-slate-500);
 
-  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  /* Layer 3: Component Tokens */
+  --card-bg: linear-gradient(180deg, rgba(26, 34, 51, 0.82) 0%, rgba(20, 27, 42, 0.92) 100%);
+  --card-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+  --hero-glow: radial-gradient(circle at 50% 0%, rgba(54, 134, 245, 0.18), rgba(130, 87, 245, 0.08) 45%, transparent 72%);
+  --brand-gradient: linear-gradient(135deg, #3686f5 0%, #8257f5 55%, #35c9ff 100%);
+
+  --font-sans: var(--font-inter), Inter, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 24px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
   --radius-full: 9999px;
-}
 
+  --motion-fast: 150ms;
+  --motion-normal: 240ms;
+  --motion-slow: 420ms;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --z-sticky: 20;
+  --z-sidebar: 30;
+  --z-mobile-nav: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+}
