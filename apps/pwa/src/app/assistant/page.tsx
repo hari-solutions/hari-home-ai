@@ -29,6 +29,44 @@ export default function AssistantPage() {
   const [prompt, setPrompt] = useState("");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [micAvailable, setMicAvailable] = useState(false);
+  const [speakReplies, setSpeakReplies] = useState(false);
+
+  function startPushToTalk() {
+    if (typeof window === "undefined") return;
+    const SR =
+      (window as unknown as Record<string, unknown>).SpeechRecognition ??
+      (window as unknown as Record<string, unknown>).webkitSpeechRecognition;
+    if (typeof SR !== "function") {
+      setStatusMessage("Browser speech recognition is unavailable here; type your message instead.");
+      return;
+    }
+    const recognition = new (SR as new () => {
+      lang: string;
+      interimResults: boolean;
+      maxAlternatives: number;
+      onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+      onerror: (() => void) | null;
+      onend: (() => void) | null;
+      start: () => void;
+    })();
+    recognition.lang = locale;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+    setOrbState("listening");
+    setStatusMessage("Listening (active browser session)...");
+    recognition.onresult = (event) => {
+      const transcript = event.results[0]?.[0]?.transcript ?? "";
+      if (transcript) setPrompt(transcript);
+    };
+    recognition.onerror = () => {
+      setOrbState(nodeStatus === "ONLINE" ? "idle" : "offline");
+      setStatusMessage("Could not capture speech. Check microphone permission.");
+    };
+    recognition.onend = () => {
+      setOrbState(nodeStatus === "ONLINE" ? "idle" : "offline");
+    };
+    recognition.start();
+  }
 
   useEffect(() => {
     setMicAvailable(detectPwaCapabilities().activeSessionMicrophone);
@@ -68,18 +106,27 @@ export default function AssistantPage() {
           setOrbState(online ? "idle" : "offline");
         }
         if (data.event === "message.created" && data.payload?.conversationId === conversationId) {
+          const replyText = String(data.payload?.content ?? "");
           setMessages((prev) => [
             ...prev,
             {
               id: String(data.payload?.id ?? crypto.randomUUID()),
               conversationId: String(data.payload?.conversationId ?? ""),
               role: "ASSISTANT",
-              content: String(data.payload?.content ?? ""),
+              content: replyText,
               locale,
               createdAt: String(data.payload?.createdAt ?? new Date().toISOString()),
             },
           ]);
-          setOrbState("idle");
+          if (speakReplies && typeof window !== "undefined" && "speechSynthesis" in window && replyText) {
+            setOrbState("speaking");
+            const utter = new SpeechSynthesisUtterance(replyText);
+            utter.lang = locale;
+            utter.onend = () => setOrbState("idle");
+            window.speechSynthesis.speak(utter);
+          } else {
+            setOrbState("idle");
+          }
           setStatusMessage(null);
         }
       } catch {
@@ -87,7 +134,7 @@ export default function AssistantPage() {
       }
     };
     return () => ws.close();
-  }, [conversationId, locale]);
+  }, [conversationId, locale, speakReplies]);
 
   async function refreshMessages(convoId: string) {
     const res = await apiRequest<PaginatedResponse<MessageDTO>>(
@@ -184,6 +231,25 @@ export default function AssistantPage() {
             ))}
           </div>
         )}
+
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={startPushToTalk}
+            disabled={!micAvailable}
+            className="rounded-lg border border-accent/40 bg-accent/15 px-4 py-2 text-xs font-medium text-accent hover:bg-accent/25 disabled:opacity-40"
+          >
+            Push to Talk ({locale})
+          </button>
+          <label className="flex items-center gap-2 text-xs text-[#A7B0C0]">
+            <input
+              type="checkbox"
+              checked={speakReplies}
+              onChange={(e) => setSpeakReplies(e.target.checked)}
+            />
+            Speak replies aloud
+          </label>
+        </div>
 
         <form onSubmit={handleSubmit} className="flex w-full max-w-2xl gap-3">
           <input

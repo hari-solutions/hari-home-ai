@@ -168,6 +168,49 @@ export const completeInferenceJobSchema = z.object({
   resultRef: z.record(z.unknown()).optional(),
 });
 
+export const updateProfileSchema = z.object({
+  displayName: z.string().trim().min(1).max(80).optional(),
+  preferredLocale: supportedLocaleSchema.optional(),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1).max(128),
+  newPassword: z.string().min(12).max(128),
+});
+
+export const recordConsentSchema = z.object({
+  scope: z.enum(["voice_processing", "memory_storage", "emergency_alerts", "push_notifications"]),
+  granted: z.boolean(),
+  version: z.string().trim().min(1).max(32).default("1.0"),
+});
+
+export const addHouseholdMemberSchema = z.object({
+  email: z.string().email().max(255).toLowerCase(),
+  role: z.enum(["ADMIN", "ADULT", "CHILD", "GUEST"]).default("ADULT"),
+  nickname: z.string().trim().min(1).max(60).optional(),
+});
+
+export const memberIdParamSchema = z.object({
+  householdId: uuidSchema,
+  memberId: uuidSchema,
+});
+
+export const switchHouseholdSchema = z.object({
+  householdId: uuidSchema,
+});
+
+export const createMediaAssetSchema = z.object({
+  title: z.string().trim().min(1).max(160),
+  mimeType: z.string().trim().min(3).max(100).default("audio/mpeg"),
+  storageKey: z.string().trim().min(1).max(1024),
+  sizeBytes: z.number().int().nonnegative().default(0),
+  durationMs: z.number().int().nonnegative().optional(),
+});
+
+export const assetIdParamSchema = z.object({
+  assetId: uuidSchema,
+});
+
 export const backendEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
   APP_ENV: z.enum(["development", "staging", "production"]).default("development"),

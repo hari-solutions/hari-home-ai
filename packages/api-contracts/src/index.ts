@@ -24,9 +24,11 @@ export const API_ROUTES = {
     refresh: `${API_BASE_PATH}/auth/refresh`,
     logout: `${API_BASE_PATH}/auth/logout`,
     me: `${API_BASE_PATH}/auth/me`,
+    switchHousehold: `${API_BASE_PATH}/auth/switch-household`,
   },
   users: {
     profile: `${API_BASE_PATH}/users/me`,
+    password: `${API_BASE_PATH}/users/me/password`,
     consents: `${API_BASE_PATH}/users/me/consents`,
   },
   households: {
@@ -230,6 +232,25 @@ export interface ClaimedInferenceJobDTO {
   inputRef: Record<string, unknown>;
   messages: Array<{ role: "USER" | "ASSISTANT" | "SYSTEM"; content: string }>;
   locale: SupportedLocale;
+}
+
+export interface ConsentRecordDTO {
+  id: UUID;
+  scope: string;
+  granted: boolean;
+  version: string;
+  recordedAt: ISODateString;
+  revokedAt: ISODateString | null;
+}
+
+export interface MediaAssetDTO {
+  id: UUID;
+  title: string;
+  mimeType: string;
+  storageKey: string;
+  sizeBytes: number;
+  durationMs: number | null;
+  createdAt: ISODateString;
 }
 
 export interface AuditLogDTO {

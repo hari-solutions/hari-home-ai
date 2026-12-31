@@ -11,10 +11,12 @@ import {
   loginRequestSchema,
   refreshRequestSchema,
   registerRequestSchema,
+  switchHouseholdSchema,
 } from "@hari-home-ai/validation";
 import type { HouseholdRole, SupportedLocale } from "@hari-home-ai/shared-types";
 import { hashIp, hashOpaqueToken, hashPassword, verifyPassword } from "../lib/crypto.js";
 import {
+  ACCESS_COOKIE_NAME,
   clearAuthCookies,
   REFRESH_COOKIE_NAME,
   setAuthCookies,
@@ -407,5 +409,50 @@ export async function registerAuthRoutes(
       ),
     };
   });
+
+  app.post(
+    API_ROUTES.auth.switchHousehold,
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      const parsed = switchHouseholdSchema.safeParse(request.body);
+      if (!parsed.success) throw new ValidationError("Invalid householdId.");
+
+      const userId = request.authUser!.sub;
+      const membership = await prisma.$transaction(async (tx) => {
+        await tx.$executeRaw`SELECT set_config('app.current_user_id', ${userId}, true)`;
+        return tx.householdMember.findFirst({
+          where: { userId, householdId: parsed.data.householdId },
+        });
+      });
+      if (!membership) {
+        throw new UnauthorizedError("You are not a member of the requested household.");
+      }
+
+      const role = membership.role as HouseholdRole;
+      const newAccessToken = await signAccessToken(env, {
+        sub: userId,
+        sid: request.authUser!.sid,
+        did: request.authUser!.did,
+        hid: membership.householdId,
+        role,
+      });
+
+      const isProd = env.NODE_ENV === "production";
+      reply.setCookie(ACCESS_COOKIE_NAME, newAccessToken, {
+        httpOnly: true,
+        secure: isProd,
+        sameSite: "lax",
+        path: "/",
+        maxAge: env.JWT_ACCESS_TTL_SECONDS,
+      });
+
+      return reply.status(200).send({
+        data: {
+          activeHouseholdId: membership.householdId,
+          role,
+        },
+      });
+    },
+  );
 }
 

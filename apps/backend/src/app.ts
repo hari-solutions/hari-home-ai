@@ -29,6 +29,8 @@ import { registerNotificationRoutes } from "./routes/notifications.js";
 import { registerVoiceSettingsRoutes } from "./routes/voice-settings.js";
 import { registerAiNodeRoutes } from "./routes/ai-nodes.js";
 import { registerAuditLogRoutes } from "./routes/audit-logs.js";
+import { registerUserRoutes } from "./routes/users.js";
+import { registerMediaRoutes } from "./routes/media.js";
 import { householdEvents } from "./lib/events.js";
 
 export interface AppDependencies {
@@ -133,12 +135,14 @@ export async function buildApp(
     await registerVoiceSettingsRoutes(app, deps.prisma, requireAuth);
     await registerAiNodeRoutes(app, env, deps.prisma, requireAuth);
     await registerAuditLogRoutes(app, deps.prisma, requireAuth);
+    await registerUserRoutes(app, deps.prisma, requireAuth);
+    await registerMediaRoutes(app, deps.prisma, requireAuth);
   }
 
   app.get(`${API_BASE_PATH}`, async () => ({
     apiVersion: "v1",
     modules: API_MODULE_NAMES,
-    phase: "phase-2-core-domain-apis",
+    phase: "phase-4-full-platform-modules",
   }));
 
   // Authenticated WebSocket gateway: verifies token and streams household events.

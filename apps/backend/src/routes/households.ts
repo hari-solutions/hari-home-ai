@@ -5,10 +5,15 @@ import {
   type HouseholdMemberDTO,
   type HouseholdSummaryDTO,
 } from "@hari-home-ai/api-contracts";
-import { createHouseholdSchema, householdIdParamSchema } from "@hari-home-ai/validation";
+import {
+  addHouseholdMemberSchema,
+  createHouseholdSchema,
+  householdIdParamSchema,
+  memberIdParamSchema,
+} from "@hari-home-ai/validation";
 import type { HouseholdRole, SupportedLocale } from "@hari-home-ai/shared-types";
 import { withHouseholdContext } from "../lib/prisma.js";
-import { ForbiddenError, NotFoundError, ValidationError } from "../lib/errors.js";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../lib/errors.js";
 
 export async function registerHouseholdRoutes(
   app: FastifyInstance,
@@ -145,6 +150,128 @@ export async function registerHouseholdRoutes(
         joinedAt: m.joinedAt.toISOString(),
       }));
       return { data: items };
+    },
+  );
+
+  app.post(
+    `${API_ROUTES.households.root}/:householdId/members`,
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      const params = householdIdParamSchema.safeParse(request.params);
+      if (!params.success) throw new ValidationError("Invalid household ID.");
+      const parsed = addHouseholdMemberSchema.safeParse(request.body);
+      if (!parsed.success) {
+        throw new ValidationError(parsed.error.issues.map((i) => i.message).join("; "));
+      }
+
+      const targetUser = await prisma.user.findUnique({ where: { email: parsed.data.email } });
+      if (!targetUser || !targetUser.isActive) {
+        throw new NotFoundError("No active Hari Home AI user found with that email.");
+      }
+
+      const created = await withHouseholdContext(prisma, params.data.householdId, async (tx) => {
+        const caller = await tx.householdMember.findUnique({
+          where: {
+            householdId_userId: {
+              householdId: params.data.householdId,
+              userId: request.authUser!.sub,
+            },
+          },
+        });
+        if (!caller || (caller.role !== "OWNER" && caller.role !== "ADMIN")) {
+          throw new ForbiddenError("Only household owners or admins can add members.");
+        }
+
+        const existing = await tx.householdMember.findUnique({
+          where: {
+            householdId_userId: {
+              householdId: params.data.householdId,
+              userId: targetUser.id,
+            },
+          },
+        });
+        if (existing) throw new ConflictError("User is already a member of this household.");
+
+        const member = await tx.householdMember.create({
+          data: {
+            householdId: params.data.householdId,
+            userId: targetUser.id,
+            role: parsed.data.role,
+            nickname: parsed.data.nickname ?? null,
+          },
+          include: { user: true },
+        });
+        await tx.auditLog.create({
+          data: {
+            householdId: params.data.householdId,
+            actorUserId: request.authUser!.sub,
+            action: "household.member.add",
+            resource: "household_member",
+            resourceId: member.id,
+          },
+        });
+        return member;
+      });
+
+      const dto: HouseholdMemberDTO = {
+        id: created.id,
+        userId: created.userId,
+        displayName: created.user.displayName,
+        email: created.user.email,
+        role: created.role as HouseholdRole,
+        nickname: created.nickname,
+        joinedAt: created.joinedAt.toISOString(),
+      };
+      return reply.status(201).send({ data: dto });
+    },
+  );
+
+  app.delete(
+    `${API_ROUTES.households.root}/:householdId/members/:memberId`,
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      const params = memberIdParamSchema.safeParse(request.params);
+      if (!params.success) throw new ValidationError("Invalid parameters.");
+
+      await withHouseholdContext(prisma, params.data.householdId, async (tx) => {
+        const caller = await tx.householdMember.findUnique({
+          where: {
+            householdId_userId: {
+              householdId: params.data.householdId,
+              userId: request.authUser!.sub,
+            },
+          },
+        });
+        if (!caller || (caller.role !== "OWNER" && caller.role !== "ADMIN")) {
+          throw new ForbiddenError("Only household owners or admins can remove members.");
+        }
+
+        const target = await tx.householdMember.findFirst({
+          where: { id: params.data.memberId, householdId: params.data.householdId },
+        });
+        if (!target) throw new NotFoundError("Member not found.");
+        if (target.role === "OWNER") {
+          const ownerCount = await tx.householdMember.count({
+            where: { householdId: params.data.householdId, role: "OWNER" },
+          });
+          if (ownerCount <= 1) {
+            throw new ForbiddenError("Cannot remove the last household owner.");
+          }
+        }
+
+        await tx.householdMember.delete({ where: { id: target.id } });
+        await tx.auditLog.create({
+          data: {
+            householdId: params.data.householdId,
+            actorUserId: request.authUser!.sub,
+            action: "household.member.remove",
+            resource: "household_member",
+            resourceId: target.id,
+          },
+        });
+      });
+
+      return reply.status(204).send();
     },
   );
 }

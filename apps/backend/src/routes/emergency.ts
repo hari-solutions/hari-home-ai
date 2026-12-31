@@ -4,7 +4,9 @@ import {
   API_ROUTES,
   type EmergencyContactDTO,
   type EmergencyEventDTO,
+  WS_EVENTS,
 } from "@hari-home-ai/api-contracts";
+import { householdEvents } from "../lib/events.js";
 import {
   type BackendEnv,
   contactIdParamSchema,
@@ -149,6 +151,15 @@ export async function registerEmergencyRoutes(
             payload: parsed.data.payload as Prisma.InputJsonValue,
           },
         });
+        await tx.notification.create({
+          data: {
+            householdId,
+            type: "emergency.triggered",
+            title: "Emergency Alert Triggered",
+            body: "A household member triggered an emergency event. Check the Emergency panel immediately.",
+            data: { eventId: ev.id },
+          },
+        });
         await tx.auditLog.create({
           data: {
             householdId,
@@ -159,6 +170,16 @@ export async function registerEmergencyRoutes(
           },
         });
         return ev;
+      });
+
+      householdEvents.emitHousehold(householdId, WS_EVENTS.EMERGENCY_EVENT_UPDATED, {
+        id: created.id,
+        status: created.status,
+        triggeredAt: created.triggeredAt.toISOString(),
+      });
+      householdEvents.emitHousehold(householdId, WS_EVENTS.NOTIFICATION_CREATED, {
+        type: "emergency.triggered",
+        title: "Emergency Alert Triggered",
       });
 
       const dto: EmergencyEventDTO = {
