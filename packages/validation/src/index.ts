@@ -211,6 +211,12 @@ export const assetIdParamSchema = z.object({
   assetId: uuidSchema,
 });
 
+export const spotifySearchQuerySchema = z.object({
+  q: z.string().trim().min(1).max(160),
+  type: z.enum(["track", "audiobook", "show", "episode", "playlist"]).default("track"),
+  limit: z.coerce.number().int().min(1).max(20).default(10),
+});
+
 export const routineIdParamSchema = z.object({
   routineId: uuidSchema,
 });
@@ -254,6 +260,9 @@ export const backendEnvSchema = z.object({
   OPENAI_MODEL: z.string().default("gpt-4o-mini"),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
+  SPOTIFY_CLIENT_ID: z.string().optional(),
+  SPOTIFY_CLIENT_SECRET: z.string().optional(),
+  SPOTIFY_REDIRECT_URI: z.string().optional(),
 });
 
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;

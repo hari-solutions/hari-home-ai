@@ -64,6 +64,9 @@ export const API_ROUTES = {
   media: {
     root: `${API_BASE_PATH}/media`,
     byId: (assetId: string) => `${API_BASE_PATH}/media/${assetId}`,
+    spotifyStatus: `${API_BASE_PATH}/media/spotify/status`,
+    spotifySearch: `${API_BASE_PATH}/media/spotify/search`,
+    spotifyAuthUrl: `${API_BASE_PATH}/media/spotify/auth-url`,
   },
   routines: {
     root: `${API_BASE_PATH}/routines`,
@@ -255,6 +258,27 @@ export interface MediaAssetDTO {
   sizeBytes: number;
   durationMs: number | null;
   createdAt: ISODateString;
+}
+
+export type SpotifyMediaType = "track" | "audiobook" | "show" | "episode" | "playlist";
+
+export interface SpotifyStatusDTO {
+  configured: boolean;
+  oauthReady: boolean;
+  market: string;
+  supportedTypes: SpotifyMediaType[];
+}
+
+export interface SpotifySearchItemDTO {
+  id: string;
+  type: SpotifyMediaType;
+  title: string;
+  subtitle: string;
+  imageUrl: string | null;
+  previewUrl: string | null;
+  spotifyUrl: string;
+  embedUrl: string;
+  durationMs: number | null;
 }
 
 export interface RoutineDTO {

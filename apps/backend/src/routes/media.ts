@@ -1,16 +1,66 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { PrismaClient } from "@prisma/client";
+import { randomUUID } from "node:crypto";
 import { API_ROUTES, type MediaAssetDTO } from "@hari-home-ai/api-contracts";
-import { assetIdParamSchema, createMediaAssetSchema } from "@hari-home-ai/validation";
+import {
+  assetIdParamSchema,
+  type BackendEnv,
+  createMediaAssetSchema,
+  spotifySearchQuerySchema,
+} from "@hari-home-ai/validation";
 import { withHouseholdContext } from "../lib/prisma.js";
 import { requireRole } from "../plugins/auth.js";
-import { ForbiddenError, NotFoundError, ValidationError } from "../lib/errors.js";
+import {
+  buildSpotifyAuthorizeUrl,
+  getSpotifyStatus,
+  searchSpotifyCatalog,
+} from "../lib/spotify.js";
+import { AppError, ForbiddenError, NotFoundError, ValidationError } from "../lib/errors.js";
 
 export async function registerMediaRoutes(
   app: FastifyInstance,
+  env: BackendEnv,
   prisma: PrismaClient,
   requireAuth: (request: FastifyRequest, reply: FastifyReply) => Promise<void>,
 ): Promise<void> {
+  app.get(API_ROUTES.media.spotifyStatus, { preHandler: [requireAuth] }, async () => ({
+    data: getSpotifyStatus(env),
+  }));
+
+  app.get(API_ROUTES.media.spotifyAuthUrl, { preHandler: [requireAuth] }, async () => {
+    const url = buildSpotifyAuthorizeUrl(env, randomUUID());
+    if (!url) {
+      throw new AppError(
+        503,
+        "SPOTIFY_NOT_CONFIGURED",
+        "Set SPOTIFY_CLIENT_ID, SPOTIFY_CLIENT_SECRET, and SPOTIFY_REDIRECT_URI on the server.",
+      );
+    }
+    return { data: { authorizeUrl: url } };
+  });
+
+  app.get(API_ROUTES.media.spotifySearch, { preHandler: [requireAuth] }, async (request) => {
+    const status = getSpotifyStatus(env);
+    if (!status.configured) {
+      throw new AppError(
+        503,
+        "SPOTIFY_NOT_CONFIGURED",
+        "Spotify API credentials are not configured on the server yet.",
+      );
+    }
+    const parsed = spotifySearchQuerySchema.safeParse(request.query ?? {});
+    if (!parsed.success) {
+      throw new ValidationError(parsed.error.issues.map((i) => i.message).join("; "));
+    }
+    try {
+      const items = await searchSpotifyCatalog(env, parsed.data.q, parsed.data.type, parsed.data.limit);
+      return { data: items };
+    } catch (err) {
+      request.log.error({ err }, "Spotify search failed");
+      throw new AppError(502, "SPOTIFY_API_ERROR", "Spotify catalog search failed.");
+    }
+  });
+
   app.get(API_ROUTES.media.root, { preHandler: [requireAuth] }, async (request) => {
     const householdId = request.authUser?.hid;
     if (!householdId) throw new ForbiddenError("No active household selected.");

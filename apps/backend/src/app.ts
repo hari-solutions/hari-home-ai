@@ -134,7 +134,7 @@ export async function buildApp(
     await registerAiNodeRoutes(app, env, deps.prisma, requireAuth);
     await registerAuditLogRoutes(app, deps.prisma, requireAuth);
     await registerUserRoutes(app, deps.prisma, requireAuth);
-    await registerMediaRoutes(app, deps.prisma, requireAuth);
+    await registerMediaRoutes(app, env, deps.prisma, requireAuth);
     await registerRoutineRoutes(app, deps.prisma, requireAuth);
   }
 
