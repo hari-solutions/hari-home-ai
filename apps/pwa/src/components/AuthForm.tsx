@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { API_ROUTES } from "@hari-home-ai/api-contracts";
 import { apiRequest } from "@/lib/api-client";
 
@@ -16,6 +17,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [displayName, setDisplayName] = useState("");
   const [householdName, setHouseholdName] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -105,15 +107,30 @@ export function AuthForm({ mode }: AuthFormProps) {
 
           <label className="block space-y-1.5 text-sm">
             <span className="text-[#A7B0C0]">Password</span>
-            <input
-              type="password"
-              required
-              minLength={isRegister ? 12 : 1}
-              autoComplete={isRegister ? "new-password" : "current-password"}
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-elevated px-3.5 py-2.5 text-[#F5F7FA] focus:border-accent focus:outline-none"
-            />
+            <div className="relative">
+              <input
+                type={showPassword ? "text" : "password"}
+                required
+                minLength={isRegister ? 12 : 1}
+                autoComplete={isRegister ? "new-password" : "current-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-lg border border-white/10 bg-elevated px-3.5 py-2.5 pr-11 text-[#F5F7FA] focus:border-accent focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-[#A7B0C0] hover:bg-white/10 hover:text-[#F5F7FA]"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </label>
 
           {error && (

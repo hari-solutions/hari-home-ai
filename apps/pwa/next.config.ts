@@ -8,6 +8,14 @@ const nextConfig: NextConfig = {
     "@hari-home-ai/api-contracts",
     "@hari-home-ai/design-tokens",
   ],
+  async rewrites() {
+    if (process.env.NODE_ENV !== "development") return [];
+    const target = process.env.DEV_API_PROXY_TARGET ?? "https://www.a1bandb.com";
+    return [
+      { source: "/api/:path*", destination: `${target}/api/:path*` },
+      { source: "/health/:path*", destination: `${target}/health/:path*` },
+    ];
+  },
   async headers() {
     return [
       {
