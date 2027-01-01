@@ -150,7 +150,7 @@ export default function DashboardPage() {
             <HariOrb state={anyOnline ? "idle" : "offline"} size="lg" showLabel={false} />
 
             <h2 className="mt-6 text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl">
-              Hey Hari
+              {user?.displayName ? `Hey ${user.displayName}` : "Hey Hari"}
             </h2>
             <p className="mt-1.5 text-sm text-ink-secondary sm:text-base">
               How can I help you today?
