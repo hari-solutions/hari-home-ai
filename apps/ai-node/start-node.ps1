@@ -1,4 +1,4 @@
-﻿# Hari Home AI — Local Windows 11 AI Inference Node Launcher
+# Hari Home AI — Local Windows 11 AI Inference Node Launcher
 # Connects OUTBOUND ONLY to https://www.a1bandb.com (zero public ports).
 
 $ErrorActionPreference = "Stop"
@@ -20,3 +20,4 @@ Get-Content $envFile | ForEach-Object {
 $env:PYTHONPATH = Join-Path $PSScriptRoot "src"
 Write-Host "Starting Hari Home AI local inference node (outbound-only)..."
 python -m hari_ai_node.worker
+

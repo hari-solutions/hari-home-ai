@@ -18,6 +18,9 @@ const testEnv = {
   DATABASE_URL: "postgresql://hari_app:test@localhost:5432/hari_home_ai",
   REDIS_URL: "redis://localhost:6379/0",
   AI_NODE_HEARTBEAT_TIMEOUT_SECONDS: 45,
+  AI_CLOUD_PROVIDER: "auto" as const,
+  OPENAI_MODEL: "gpt-4o-mini",
+  GEMINI_MODEL: "gemini-2.5-flash",
 };
 
 describe("Backend health endpoints", () => {

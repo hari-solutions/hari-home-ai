@@ -249,6 +249,11 @@ export const backendEnvSchema = z.object({
   DATABASE_URL: z.string().url(),
   REDIS_URL: z.string().url(),
   AI_NODE_HEARTBEAT_TIMEOUT_SECONDS: z.coerce.number().int().min(10).max(300).default(45),
+  AI_CLOUD_PROVIDER: z.enum(["auto", "openai", "gemini", "none"]).default("auto"),
+  OPENAI_API_KEY: z.string().optional(),
+  OPENAI_MODEL: z.string().default("gpt-4o-mini"),
+  GEMINI_API_KEY: z.string().optional(),
+  GEMINI_MODEL: z.string().default("gemini-2.5-flash"),
 });
 
 export type RegisterRequest = z.infer<typeof registerRequestSchema>;
