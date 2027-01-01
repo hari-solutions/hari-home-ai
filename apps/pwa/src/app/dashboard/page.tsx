@@ -143,8 +143,8 @@ export default function DashboardPage() {
         <SkeletonLoader rows={4} />
       ) : (
         <div className="space-y-8">
-          {/* Iconic Center Hero: Luminous Waveform Orb + "Hey Hari" + 3 Voice Controls */}
-          <section className="relative flex flex-col items-center overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-[#101629]/80 via-[#0B0F19]/90 to-[#0B0F19] px-6 py-10 text-center shadow-card">
+          {/* Iconic Borderless Hero: Luminous Waveform Orb + "Hey Hari" + 3 Voice Controls */}
+          <section className="relative flex flex-col items-center py-6 text-center sm:py-10">
             <HariOrb state={anyOnline ? "idle" : "offline"} size="lg" showLabel={false} />
 
             <h2 className="mt-6 text-3xl font-bold tracking-tight text-ink-primary sm:text-4xl">

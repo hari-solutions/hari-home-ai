@@ -230,7 +230,7 @@ export default function AssistantPage() {
       title="Voice Assistant"
       subtitle="Active-session push-to-talk and multilingual chat. Always-on wake word is reserved for native Android."
     >
-      <section className="hari-card flex flex-col items-center gap-6 rounded-3xl p-6 sm:p-10">
+      <section className="flex flex-col items-center gap-6 py-4 sm:py-6">
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <StatusBadge
             tone={nodeStatus === "ONLINE" ? "success" : "offline"}
