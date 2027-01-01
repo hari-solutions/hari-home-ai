@@ -33,8 +33,8 @@ export function HeaderBar({ title, subtitle }: { title: string; subtitle?: strin
 
   return (
     <>
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-canvas/85 px-4 py-4 backdrop-blur-xl sm:px-6 lg:px-8">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+      <header className="sticky top-0 z-20 border-b border-white/10 bg-canvas/85 px-4 py-4 backdrop-blur-xl sm:px-6 lg:px-8 xl:px-10">
+        <div className="flex w-full items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"

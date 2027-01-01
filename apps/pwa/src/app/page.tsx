@@ -20,7 +20,7 @@ const PLANNED_MODULES = [
 
 export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-between px-6 py-12">
+    <main className="flex min-h-screen w-full flex-col justify-between px-6 py-10 lg:px-12">
       <header className="flex items-center justify-between border-b border-white/10 pb-6">
         <div>
           <h1 className="text-xl font-semibold tracking-tight">Hari Home AI</h1>

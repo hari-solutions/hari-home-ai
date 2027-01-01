@@ -294,7 +294,7 @@ export default function AssistantPage() {
         {messages.length > 0 && (
           <div
             aria-label="Conversation transcript"
-            className="w-full max-w-2xl space-y-3 rounded-2xl border border-white/10 bg-canvas/75 p-4"
+            className="w-full space-y-3 rounded-2xl border border-white/10 bg-canvas/75 p-4"
           >
             {messages.map((m) => (
               <div
@@ -314,7 +314,7 @@ export default function AssistantPage() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="flex w-full max-w-2xl gap-2.5">
+        <form onSubmit={handleSubmit} className="flex w-full gap-2.5">
           <input
             type="text"
             value={prompt}
@@ -333,7 +333,7 @@ export default function AssistantPage() {
         </form>
 
         {statusMessage && (
-          <p role="status" className="max-w-2xl text-center text-xs text-ink-secondary">
+          <p role="status" className="w-full text-center text-xs text-ink-secondary">
             {statusMessage}
           </p>
         )}
