@@ -16,6 +16,12 @@ def build_heartbeat_payload(config: AiNodeRuntimeConfig) -> dict[str, object]:
     if probe.llm_model:
         models["llm"] = probe.llm_model
 
+    metrics: dict[str, object] = {}
+    if probe.gpu_used_mb is not None:
+        metrics["gpuMemoryUsedMb"] = probe.gpu_used_mb
+    if probe.gpu_total_mb is not None:
+        metrics["gpuMemoryTotalMb"] = probe.gpu_total_mb
+
     return {
         "nodeId": config.node_id,
         "status": status,
@@ -26,7 +32,7 @@ def build_heartbeat_payload(config: AiNodeRuntimeConfig) -> dict[str, object]:
             "wakeWord": probe.wake_word,
         },
         "models": models,
-        "metrics": {},
+        "metrics": metrics,
     }
 
 
@@ -44,4 +50,3 @@ def send_heartbeat(config: AiNodeRuntimeConfig, timeout: float = 5.0) -> int:
     )
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return int(resp.status)
-
