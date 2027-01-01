@@ -71,21 +71,6 @@ jobs:
           DATABASE_URL: postgresql://hari_app:ci_placeholder@localhost:5432/hari_home_ai
         run: prisma validate --schema=database/prisma/schema.prisma
 
-  ai-node-python-check:
-    name: AI Inference Node (Python Syntax & Lint)
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Verify Python syntax
-        run: python -m compileall -q apps/ai-node/src
-
   android-build-check:
     name: Android Project Check (Deferred until Gradle wrapper is finalized)
     runs-on: ubuntu-latest

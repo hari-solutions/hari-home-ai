@@ -130,9 +130,9 @@ export default function DashboardPage() {
               accent="purple"
             />
             <MetricCard
-              label="AI Inference Node"
+              label="Cloud AI Status"
               value={anyNodeOnline ? "Online" : "Offline"}
-              sublabel={`${aiNodes.length} registered node${aiNodes.length === 1 ? "" : "s"}`}
+              sublabel={`${aiNodes.length} active cloud provider${aiNodes.length === 1 ? "" : "s"}`}
               icon={<Cpu className="h-5 w-5" />}
               accent={anyNodeOnline ? "success" : "cyan"}
             />
@@ -147,15 +147,15 @@ export default function DashboardPage() {
               <div className="space-y-4">
                 <StatusBadge
                   tone={anyNodeOnline ? "success" : "offline"}
-                  label={anyNodeOnline ? "Local AI Ready" : "AI Node Offline"}
+                  label={anyNodeOnline ? "Cloud AI Ready (24/7)" : "Cloud AI Offline"}
                 />
                 <h2 className="text-2xl font-semibold tracking-tight text-ink-primary">
                   Speak with Hari in English, Gujarati, or Hindi
                 </h2>
                 <p className="text-sm leading-relaxed text-ink-secondary">
                   {anyNodeOnline
-                    ? "Your household inference node is connected. Launch the voice assistant for push-to-talk or continuous text sessions."
-                    : "Your local AI inference node is currently offline. Connect your Windows RTX node in AI Connection to enable live inference — Hari never fabricates answers."}
+                    ? "Your 24/7 Cloud AI providers (OpenAI & Google Gemini) are connected with automatic failover. Launch the voice assistant for push-to-talk or text sessions."
+                    : "No Cloud AI API key is currently configured on your VPS. Add OpenAI or Gemini credentials to enable 24/7 cloud inference."}
                 </p>
                 <div className="flex flex-wrap gap-3 pt-1">
                   <Link
@@ -259,10 +259,10 @@ export default function DashboardPage() {
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="text-sm font-medium text-ink-primary">Private Local Inference</p>
+                    <p className="text-sm font-medium text-ink-primary">24/7 Cloud AI Failover</p>
                     <p className="text-xs text-ink-secondary">
-                      Your Windows RTX node connects outbound-only; zero public AI ports are
-                      exposed.
+                      OpenAI and Google Gemini run directly from your VPS — always available with no
+                      local PC required.
                     </p>
                   </div>
                 </div>

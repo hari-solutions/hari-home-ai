@@ -207,10 +207,10 @@ export default function AssistantPage() {
           inputRef: { conversationId: activeId },
         }),
       });
-      setStatusMessage("Queued on your local AI inference node...");
-      setTimeout(() => {
-        if (activeId) void refreshMessages(activeId).catch(() => undefined);
-      }, 4000);
+      setStatusMessage("Thinking via Cloud AI...");
+      await refreshMessages(activeId);
+      setOrbState("idle");
+      setStatusMessage(null);
     } catch (err) {
       if (err instanceof ApiRequestError && err.status === 401) {
         router.replace("/login");
@@ -234,7 +234,7 @@ export default function AssistantPage() {
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <StatusBadge
             tone={nodeStatus === "ONLINE" ? "success" : "offline"}
-            label={nodeStatus === "ONLINE" ? "AI Node Online" : "AI Node Offline"}
+            label={nodeStatus === "ONLINE" ? "Cloud AI Online" : "Cloud AI Offline"}
           />
           <div className="flex items-center gap-2">
             <label htmlFor="assistant-locale" className="sr-only">

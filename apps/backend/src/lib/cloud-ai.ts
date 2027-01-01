@@ -7,7 +7,9 @@ export interface ChatMessageInput {
 }
 
 export interface CloudProviderInfo {
+  id: string;
   provider: "openai" | "gemini";
+  name: string;
   model: string;
 }
 
@@ -17,23 +19,39 @@ const LOCALE_LABELS: Record<SupportedLocale, string> = {
   "hi-IN": "Hindi (हिन्दी)",
 };
 
-export function resolveCloudProvider(env: BackendEnv): CloudProviderInfo | null {
-  if (env.AI_CLOUD_PROVIDER === "none") return null;
+/**
+ * Returns ALL configured Cloud AI providers (OpenAI and/or Google Gemini)
+ * ordered by priority (respecting AI_CLOUD_PROVIDER preference).
+ */
+export function listConfiguredCloudProviders(env: BackendEnv): CloudProviderInfo[] {
+  if (env.AI_CLOUD_PROVIDER === "none") return [];
 
+  const providers: CloudProviderInfo[] = [];
   const hasOpenAi = Boolean(env.OPENAI_API_KEY && env.OPENAI_API_KEY.trim().length > 10);
   const hasGemini = Boolean(env.GEMINI_API_KEY && env.GEMINI_API_KEY.trim().length > 10);
 
-  if (env.AI_CLOUD_PROVIDER === "openai" && hasOpenAi) {
-    return { provider: "openai", model: env.OPENAI_MODEL };
+  const openAiEntry: CloudProviderInfo = {
+    id: "00000000-0000-0000-0000-000000000001",
+    provider: "openai",
+    name: "Cloud AI (OpenAI)",
+    model: env.OPENAI_MODEL,
+  };
+  const geminiEntry: CloudProviderInfo = {
+    id: "00000000-0000-0000-0000-000000000002",
+    provider: "gemini",
+    name: "Cloud AI (Google Gemini)",
+    model: env.GEMINI_MODEL,
+  };
+
+  if (env.AI_CLOUD_PROVIDER === "gemini") {
+    if (hasGemini) providers.push(geminiEntry);
+    if (hasOpenAi) providers.push(openAiEntry);
+  } else {
+    if (hasOpenAi) providers.push(openAiEntry);
+    if (hasGemini) providers.push(geminiEntry);
   }
-  if (env.AI_CLOUD_PROVIDER === "gemini" && hasGemini) {
-    return { provider: "gemini", model: env.GEMINI_MODEL };
-  }
-  if (env.AI_CLOUD_PROVIDER === "auto") {
-    if (hasOpenAi) return { provider: "openai", model: env.OPENAI_MODEL };
-    if (hasGemini) return { provider: "gemini", model: env.GEMINI_MODEL };
-  }
-  return null;
+
+  return providers;
 }
 
 function buildSystemPrompt(locale: SupportedLocale): string {
@@ -45,18 +63,12 @@ function buildSystemPrompt(locale: SupportedLocale): string {
   ].join(" ");
 }
 
-export async function runCloudChat(
+async function callSingleProvider(
   env: BackendEnv,
+  active: CloudProviderInfo,
   messages: ChatMessageInput[],
-  locale: SupportedLocale,
+  systemPrompt: string,
 ): Promise<{ text: string; provider: "openai" | "gemini"; model: string }> {
-  const active = resolveCloudProvider(env);
-  if (!active) {
-    throw new Error("No cloud AI provider is configured.");
-  }
-
-  const systemPrompt = buildSystemPrompt(locale);
-
   if (active.provider === "openai") {
     const res = await fetch("https://api.openai.com/v1/chat/completions", {
       method: "POST",
@@ -90,7 +102,6 @@ export async function runCloudChat(
     return { text, provider: "openai", model: active.model };
   }
 
-  // Google Gemini REST API (generativelanguage.googleapis.com)
   const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     active.model,
   )}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY!.trim())}`;
@@ -123,3 +134,30 @@ export async function runCloudChat(
   return { text, provider: "gemini", model: active.model };
 }
 
+/**
+ * Runs chat inference across configured cloud providers with automatic failover
+ * (e.g., if OpenAI returns a quota/rate-limit error, automatically falls back to Gemini).
+ */
+export async function runCloudChat(
+  env: BackendEnv,
+  messages: ChatMessageInput[],
+  locale: SupportedLocale,
+): Promise<{ text: string; provider: "openai" | "gemini"; model: string }> {
+  const providers = listConfiguredCloudProviders(env);
+  if (providers.length === 0) {
+    throw new Error("No Cloud AI provider is configured.");
+  }
+
+  const systemPrompt = buildSystemPrompt(locale);
+  let lastError: unknown;
+
+  for (const provider of providers) {
+    try {
+      return await callSingleProvider(env, provider, messages, systemPrompt);
+    } catch (err) {
+      lastError = err;
+    }
+  }
+
+  throw lastError instanceof Error ? lastError : new Error("All Cloud AI providers failed.");
+}
