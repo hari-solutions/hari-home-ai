@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   CalendarClock,
   Camera,
@@ -76,6 +77,7 @@ const HOME_TILES = [
 
 export default function DashboardPage() {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
   const [user, setUser] = useState<AuthUserDTO | null>(null);
   const [membersCount, setMembersCount] = useState(0);
   const [contactsCount, setContactsCount] = useState(0);
@@ -167,9 +169,46 @@ export default function DashboardPage() {
               <Link
                 href="/assistant"
                 aria-label="Speak to Hari"
-                className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-accent-cyan/80 bg-gradient-to-b from-accent to-accent-purple text-white shadow-[0_0_45px_rgba(54,134,245,0.65)] transition hover:scale-105"
+                className="group relative flex h-20 w-20 items-center justify-center rounded-full focus-visible:outline-none"
               >
-                <Mic className="h-8 w-8" aria-hidden="true" />
+                {/* Soft breathing outer aura */}
+                <motion.span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -inset-1.5 rounded-full bg-gradient-to-tr from-accent-cyan/45 via-accent/40 to-accent-purple/50 blur-lg"
+                  animate={
+                    prefersReducedMotion
+                      ? undefined
+                      : { opacity: [0.55, 0.95, 0.55], scale: [0.96, 1.06, 0.96] }
+                  }
+                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+                />
+
+                {/* Moving shining conic-gradient border */}
+                <motion.span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-full p-[3px]"
+                  style={{
+                    background:
+                      "conic-gradient(from 0deg, #35C9FF 0deg, #FFFFFF 45deg, #3686F5 110deg, #8257F5 210deg, #E9D5FF 275deg, #35C9FF 360deg)",
+                  }}
+                  animate={prefersReducedMotion ? undefined : { rotate: 360 }}
+                  transition={{ duration: 3.4, repeat: Infinity, ease: "linear" }}
+                >
+                  <span className="block h-full w-full rounded-full bg-[#0B1228]" />
+                </motion.span>
+
+                {/* Luminous glass button core */}
+                <motion.span
+                  whileHover={prefersReducedMotion ? undefined : { scale: 1.05 }}
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                  className="relative z-10 flex h-[calc(100%-6px)] w-[calc(100%-6px)] items-center justify-center rounded-full text-white shadow-[inset_0_2px_14px_rgba(255,255,255,0.4),inset_0_-8px_18px_rgba(130,87,245,0.6)]"
+                  style={{
+                    background:
+                      "radial-gradient(circle at 32% 28%, rgba(86,184,255,0.92) 0%, rgba(54,134,245,0.88) 48%, rgba(130,87,245,0.92) 100%)",
+                  }}
+                >
+                  <Mic className="h-8 w-8 drop-shadow-[0_0_10px_rgba(255,255,255,0.75)]" aria-hidden="true" />
+                </motion.span>
               </Link>
 
               <Link
