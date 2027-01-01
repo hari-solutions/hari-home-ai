@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandLogo } from "@/components/BrandLogo";
 import {
   LayoutDashboard,
   Mic,
@@ -45,40 +46,10 @@ export function Sidebar() {
       aria-label="Sidebar navigation"
       className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-white/10 bg-surface/90 backdrop-blur-xl lg:flex"
     >
-      <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
-        <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-accent-cyan/25 via-accent/20 to-accent-purple/30 shadow-[0_0_24px_rgba(53,201,255,0.3)] ring-1 ring-accent-cyan/40">
-          <svg viewBox="0 0 32 32" className="h-6 w-6" aria-hidden="true">
-            <path
-              d="M5 14L16 5l11 9v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V14z"
-              fill="none"
-              stroke="url(#hariHouseGrad)"
-              strokeWidth="2.2"
-              strokeLinejoin="round"
-            />
-            <defs>
-              <linearGradient id="hariHouseGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#35C9FF" />
-                <stop offset="55%" stopColor="#3686F5" />
-                <stop offset="100%" stopColor="#8257F5" />
-              </linearGradient>
-            </defs>
-            <text
-              x="16"
-              y="22"
-              textAnchor="middle"
-              fill="#F5F7FC"
-              fontSize="12"
-              fontWeight="700"
-              fontFamily="Inter, sans-serif"
-            >
-              H
-            </text>
-          </svg>
-        </div>
-        <div>
-          <p className="text-sm font-semibold tracking-tight text-ink-primary">Hari Home AI</p>
-          <p className="text-[11px] text-ink-muted">Your Home Assistant</p>
-        </div>
+      <div className="border-b border-white/10 px-5 py-5">
+        <Link href="/dashboard">
+          <BrandLogo size="md" showSubtitle />
+        </Link>
       </div>
 
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">

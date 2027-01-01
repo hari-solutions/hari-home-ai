@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
 import { API_ROUTES } from "@hari-home-ai/api-contracts";
+import { BrandLogo } from "@/components/BrandLogo";
 import { apiRequest } from "@/lib/api-client";
 
 interface AuthFormProps {
@@ -59,13 +60,16 @@ export function AuthForm({ mode }: AuthFormProps) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-canvas px-6 py-12">
       <div className="w-full max-w-md space-y-6 rounded-2xl border border-white/10 bg-surface p-8">
-        <header className="space-y-1">
-          <h1 className="text-2xl font-semibold tracking-tight text-[#F5F7FA]">
-            {isRegister ? "Create household account" : "Sign in to Hari Home AI"}
-          </h1>
-          <p className="text-sm text-[#A7B0C0]">
-            Secured with HttpOnly session cookies — no tokens stored in localStorage.
-          </p>
+        <header className="space-y-3">
+          <BrandLogo size="lg" showSubtitle />
+          <div className="space-y-1 pt-1">
+            <h1 className="text-2xl font-semibold tracking-tight text-[#F5F7FA]">
+              {isRegister ? "Create household account" : "Sign in to Hari Home AI"}
+            </h1>
+            <p className="text-sm text-[#A7B0C0]">
+              Secured with HttpOnly session cookies — no tokens stored in localStorage.
+            </p>
+          </div>
         </header>
 
         <form onSubmit={handleSubmit} className="space-y-4">

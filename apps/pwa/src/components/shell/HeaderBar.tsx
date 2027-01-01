@@ -7,6 +7,7 @@ import { Bell, LogOut, Menu, UserCircle, Wifi, WifiOff, X } from "lucide-react";
 import { API_ROUTES } from "@hari-home-ai/api-contracts";
 import { apiRequest } from "@/lib/api-client";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { BrandLogo } from "@/components/BrandLogo";
 import { PRIMARY_NAV, SECONDARY_NAV } from "./Sidebar";
 
 export function HeaderBar({ title, subtitle }: { title: string; subtitle?: string }) {
@@ -103,7 +104,7 @@ export function HeaderBar({ title, subtitle }: { title: string; subtitle?: strin
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between border-b border-white/10 pb-3">
-              <span className="text-sm font-semibold text-ink-primary">Hari Home AI</span>
+              <BrandLogo size="sm" />
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}

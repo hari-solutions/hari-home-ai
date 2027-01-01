@@ -1,4 +1,5 @@
 import { VoiceOrb } from "@/components/VoiceOrb";
+import { BrandLogo } from "@/components/BrandLogo";
 
 const PLANNED_MODULES = [
   "Authentication & onboarding",
@@ -22,10 +23,7 @@ export default function HomePage() {
   return (
     <main className="flex min-h-screen w-full flex-col justify-between px-6 py-10 lg:px-12">
       <header className="flex items-center justify-between border-b border-white/10 pb-6">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Hari Home AI</h1>
-          <p className="text-sm text-[#A7B0C0]">Phase 0 Foundation Scaffold</p>
-        </div>
+        <BrandLogo size="md" showSubtitle />
         <div className="flex items-center gap-3">
           <a
             href="/login"
